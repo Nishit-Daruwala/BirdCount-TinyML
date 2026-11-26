@@ -1,0 +1,24 @@
+# Secrets
+.env
+kaggle.json
+
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Audio and derived data (licensed recordings, never redistribute)
+data/
+
+# Large / generated artefacts
+runs/
+models/*.h5
+models/*.keras
+models/checkpoints/
+reports/tmp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

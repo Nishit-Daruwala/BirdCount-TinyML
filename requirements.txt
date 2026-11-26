@@ -1,0 +1,33 @@
+# BirdCount — Python 3.13, everything installed inside .venv
+# Exact resolved versions are frozen in requirements-lock.txt after install.
+
+# Training / quantization
+tensorflow~=2.20.0
+tf_keras~=2.20.0                    # legacy Keras 2, required by tfmot
+tensorflow-model-optimization>=0.8.0
+
+# Audio
+librosa>=0.11
+soundfile>=0.13
+pydub>=0.25
+audioop-lts>=0.2 ; python_version >= "3.13"   # pydub needs audioop (removed in 3.13)
+audiomentations>=0.40
+imageio-ffmpeg>=0.6                 # bundled ffmpeg binary, no system install
+
+# Data / ML utilities
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn
+pyyaml
+tqdm
+requests
+python-dotenv
+kaggle
+
+# Dashboard
+streamlit
+
+# Notebooks
+ipykernel

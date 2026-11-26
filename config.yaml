@@ -1,0 +1,296 @@
+# BirdCount — single source of truth for classes, audio and feature settings.
+# Every script reads this file; never hard-code these values elsewhere.
+
+seed: 42
+
+# ---------------------------------------------------------------- classes
+# Order here = model output index order. Do not reorder after training starts.
+species:
+  - code: houcro
+    english: House Crow
+    scientific: Corvus splendens
+  - code: asikoe
+    english: Asian Koel
+    scientific: Eudynamys scolopaceus
+  - code: commyn
+    english: Common Myna
+    scientific: Acridotheres tristis
+  - code: rebbul
+    english: Red-vented Bulbul
+    scientific: Pycnonotus cafer
+  - code: roripa
+    english: Rose-ringed Parakeet
+    scientific: Psittacula krameri
+  - code: purs
+    english: Purple Sunbird
+    scientific: Cinnyris asiaticus
+  - code: cobbar
+    english: Coppersmith Barbet
+    scientific: Psilopogon haemacephalus
+
+extra_classes: [noise, unknown]
+
+# Other common Indian campus birds NOT in the list above -> pooled into `unknown`.
+# Includes look/sound-alikes of targets (Jungle Crow, Red-whiskered Bulbul,
+# Purple-rumped Sunbird) so the model learns to reject them.
+unknown_species:
+  - Corvus macrorhynchos       # Large-billed (Jungle) Crow
+  - Pycnonotus jocosus         # Red-whiskered Bulbul
+  - Leptocoma zeylonica        # Purple-rumped Sunbird
+  - Psilopogon viridis         # White-cheeked Barbet (replaces Oriental Magpie-Robin:
+                               #   restricted on Xeno-canto, audio not downloadable)
+  - Argya striata              # Jungle Babbler
+  - Dicrurus macrocercus       # Black Drongo
+  - Vanellus indicus           # Red-wattled Lapwing
+  - Centropus sinensis         # Greater Coucal
+  - Spilopelia chinensis       # Spotted Dove
+  - Copsychus fulicatus        # Indian Robin
+  - Halcyon smyrnensis         # White-throated Kingfisher
+  - Orthotomus sutorius        # Common Tailorbird
+  - Prinia socialis            # Ashy Prinia
+  - Ocyceros birostris         # Indian Grey Hornbill
+
+# ---------------------------------------------------------------- audio
+audio:
+  sample_rate: 16000
+  window_sec: 1.0
+  hop_sec: 0.5          # streaming step
+  highpass_hz: 300      # remove handling noise / traffic rumble
+  peak_dbfs: -1.0       # peak normalisation target
+  trim_edges_sec: 2.5   # drop recordist speech at start/end
+
+# ---------------------------------------------------------------- phase 2: clips
+clips:
+  event_band_hz: [1000, 8000]   # default band where the calls are; ignores low rumble
+  band_overrides_hz:            # low-pitched species: detect where THEY call, not other birds
+    cobbar: [400, 1500]                    # "tuk" note ~700 Hz
+    Psilopogon viridis: [400, 2000]        # White-cheeked Barbet
+    Centropus sinensis: [300, 1200]        # Greater Coucal "hoop"
+    Spilopelia chinensis: [300, 1500]      # Spotted Dove coo
+  frame_sec: 0.02               # 20 ms energy frames
+  threshold_mad_k: 2.0          # event if band energy > median + k * MAD
+  merge_gap_sec: 0.2            # merge events closer than this
+  min_event_sec: 0.1            # drop blips shorter than this
+  min_prominence_db: 10         # window peak must be >= this above the recording median
+                                #   (real calls ~30 dB; empty windows / steady hum 4-8 dB)
+  long_event_hop_sec: 0.5       # slide 1 s windows over long events
+  min_start_gap_sec: 0.25       # no two clips from one recording start closer than this
+  max_clips_per_recording: 30
+  noise_min_rms_db: -60         # drop near-silent noise windows
+  noise_max_silent_frac: 0.2    # drop windows > 20 % digital silence (ESC-50 zero padding)
+
+split:
+  group_by: recordist           # recording | recordist. Recordist: audit found same-session
+                                #   uploads (same bird, consecutive XC IDs, even identical
+                                #   audio) crossing train/test when grouping by recording.
+  val_frac: 0.15
+  test_frac: 0.15
+
+balance:                        # applied to the TRAIN split only
+  max_train_per_class: 1500
+  min_train_per_class: 400      # below this -> relies on augmentation + class weights
+  unknown_ratio: 1.5            # unknown cap = ratio x mean bird class
+  noise_ratio: 2.0              # noise cap   = ratio x mean bird class
+
+augment:                        # on-the-fly, train split only (Phase 4)
+  bg_noise_snr_db: [0, 20]
+  bg_noise_p: 0.6
+  shift_sec: 0.3
+  shift_p: 0.5
+  gain_db: 6
+  gain_p: 0.5
+  pitch_semitones: 1
+  pitch_p: 0.15
+  mic_lowpass_hz: 7000
+  mic_p: 0.3
+
+# ---------------------------------------------------------------- phase 4: training
+train:
+  aug_versions: 8               # precomputed augmented feature versions per train clip
+  epochs: 60
+  batch_size: 64
+  learning_rate: 0.001          # Adam, cosine decay to 0 over all epochs
+  label_smoothing: 0.1
+  dropout: 0.3
+  patience: 10                  # early stopping on val macro F1
+  widths: [32, 48, 64]
+  seeds: [0, 1, 2]
+  mixup_alpha: 0.4              # lambda ~ Beta(0.4, 0.4) (plan 2.7, optional)
+  mixup_p: 0.5                  # fraction of samples mixed per epoch when mixup is on
+
+sweep:                          # plan 4.4 round 2: deeper (not wider), longer patience, mixup
+  widths: [48, 64]
+  blocks: [4, 5]
+  mixup: [false, true]
+  seeds: [0, 1, 2]
+  patience: 20
+
+round3:                         # winner (w64 b4 + mixup) fixes: arena <= 64 KB + longer schedule
+  epochs: 90                    # best seeds of round 2 peaked at epoch 57-60 of 60
+  patience: 20
+  seeds: [0, 1, 2]
+  configs:                      # all with mixup
+    - {width: 64, blocks: 4, early_stride: true}    # arena fix (62.5 -> ~39 KB)
+    - {width: 64, blocks: 4, early_stride: false}   # control: effect of 90 epochs alone
+    - {width: 80, blocks: 4, early_stride: true}    # spend the freed RAM/MACs on width
+
+tinyml:                         # latency ESTIMATE until measured in L3 / on the board
+  cpu_mhz: 64                   # nRF52840 Cortex-M4F
+  est_macs_per_cycle: 0.5       # assumption for CMSIS-NN int8 kernels on Cortex-M4 (conservative)
+  est_frontend_ms: 10           # assumption: FFT + mel filterbank for 49 frames
+  # deployed w80: 4.30 M MACs -> ~144 ms (stream.est_latency_ms uses 150)
+
+ablation:                       # plan 7.4, on the deployed config; overlays in configs/ablation_*.yaml
+  width: 80
+  blocks: 4
+  early_stride: true
+  overlays: [nonoise, nounknown, mel32]
+  # not run: 1.5 s windows (clips were cut at 1.0 s), QAT is done locally (src/qat.py)
+
+deploy:                         # final model (chosen 2026-11-24 after round 3)
+  run: runs/kaggle_r3/runs/tiny_w80_b4_es_mx_e90_s0
+  # w80, 4 DS blocks, early stride, mixup: 33.3k params, int8 56.4 KB, 4.30 M MACs,
+  # activation arena 49.2 KB. Round-2 w64 (orig stride) was ~1 test pt better but its
+  # arena (62.5 KB + TFLM overhead) exceeds the 64 KB budget.
+  int8_tflite: models/birdcount_int8.tflite
+  float_tflite: models/birdcount_float32.tflite
+
+# ---------------------------------------------------------------- phase 6 L2: soundscapes + streaming
+soundscape:                     # synthetic campus soundscapes with ground truth (make_soundscape.py)
+  seed: 7
+  bird_level_dbfs: -22          # median RMS of train bird clips (measured); the frontend has no
+                                #   PCAN/AGC, so birds stay near the trained loudness and the
+                                #   scenario background level sets the SNR
+  min_gap_sec: 2.0              # between inserted calls (keeps ground truth unambiguous)
+  unknown_frac: 0.2             # share of inserted calls drawn from the `unknown` class
+  floor_dbfs: -70               # white noise floor (mic self-noise) so audio is never digital silence
+  fade_ms: 10
+  scenarios:                    # SNR per call ~ U(snr_db); background RMS = bird level - mean SNR
+    quiet_morning:
+      minutes: {val: 20, test: 30}
+      calls_per_min: 4
+      snr_db: [10, 20]
+      categories: [wind, clock_tick, door_wood_creaks, footsteps, breathing, mouse_click,
+                   keyboard_typing, water_drops]
+    busy_afternoon:
+      minutes: {val: 20, test: 30}
+      calls_per_min: 6
+      snr_db: [0, 10]
+      categories: [car_horn, engine, siren, train, airplane, helicopter, footsteps, laughing,
+                   coughing, sneezing, clapping, door_wood_knock, can_opening, glass_breaking,
+                   hand_saw, chainsaw, vacuum_cleaner, washing_machine]
+    rain:
+      minutes: {val: 20, test: 30}
+      calls_per_min: 3
+      snr_db: [0, 15]
+      categories: [rain, thunderstorm, water_drops, pouring_water, wind]
+    noise_only:                 # false alarms per hour
+      minutes: {val: 20, test: 60}
+      calls_per_min: 0
+      snr_db: [0, 10]
+      categories: all
+
+stream:                         # device loop simulator (stream_sim.py), mirrors the firmware
+  chunk_samples: 512            # one PDM "DMA" callback
+  smooth_windows: 3             # plan default: average last 3 windows = 1.5 s
+  smooth_candidates: [1, 2, 3]  # tuned on VAL soundscapes with the thresholds: a 1 s call fully
+                                #   fills only ~1 window at 0.5 s hop, so a 3-window mean dilutes it
+                                #   (val event F1 0.67 vs 0.75 with 1 window); run-start + refractory
+                                #   rules already stop flicker
+  refractory_sec: 2.0           # ignore the same species for 2 s after counting it
+  default_threshold: 0.6        # starting point; per-class values tuned on VAL soundscapes
+  threshold_grid: [0.3, 0.95, 0.05]
+  match_tol_sec: 1.0            # detection matches a true call within +-1 s
+  est_latency_ms: 150           # ESTIMATE (4.3 M MACs on Cortex-M4F @ 64 MHz + frontend);
+                                #   replace with the L3 Renode measurement. > hop -> windows skipped
+
+# ---------------------------------------------------------------- features
+features:
+  n_fft: 512            # 32 ms
+  win_length: 480       # 30 ms
+  hop_length: 320       # 20 ms -> 49 frames per 1 s
+  n_mels: 40
+  fmin: 300             # cut low-frequency traffic hum
+  fmax: 8000            # Nyquist at 16 kHz (QC plots only; frontend uses upper_band_limit)
+  n_frames: 49
+
+  # TFLite Micro audio frontend (plan Option A) — the SAME C code runs on the device.
+  # Noise reduction + PCAN are DISABLED: they adapt over ~0.5-1 s, so a frontend reset
+  # per 1 s window gave a bright start-up ramp and wiped frames after loud calls
+  # (features differed by up to 648/666 depending on prior audio). Without them the
+  # frontend is stateless: FFT -> mel filterbank -> log, bit-identical on any device,
+  # and a streaming device only computes the new frames each hop.
+  frontend:
+    window_size_ms: 30
+    window_step_ms: 20
+    num_channels: 40
+    lower_band_limit: 300.0
+    upper_band_limit: 7999.0     # 8000 = Nyquist is rejected by the filterbank
+    smoothing_bits: 10
+    even_smoothing: 0.025
+    odd_smoothing: 0.06
+    min_signal_remaining: 1.0    # 1.0 = noise reduction off (stateless)
+    enable_pcan: false           # PCAN off (stateless); gain augmentation covers loudness
+    pcan_strength: 0.95
+    pcan_offset: 80.0
+    gain_bits: 21
+    enable_log: true
+    scale_shift: 6
+  # uint16 log-mel (observed ~290-970) -> int8, non-negative integer maths so C == Python:
+  #   d = max(v - 256, 0);  q = min((d * 256 + 384) / 768 - 128, 127)     (256..1023 -> -128..127)
+  int8_offset: 256
+  int8_mul: 256
+  int8_div: 768
+  model_input_scale: 128.0       # model sees float x = q / 128  ->  int8 input == q (identity)
+
+  specaugment:                   # on features, train split only
+    p: 0.8
+    time_masks: [1, 2]
+    max_time_width: 8            # frames
+    freq_masks: [1, 2]
+    max_freq_width: 5            # mel bands
+
+# ---------------------------------------------------------------- data acquisition
+xeno_canto:
+  api_url: https://xeno-canto.org/api/3/recordings
+  quality: ">C"         # quality A or B
+  types: [song, call]
+  country: India        # India recordings first, then topped up worldwide
+  max_per_species: 150
+  max_per_unknown_species: 30
+  max_length_sec: 180
+  request_delay_sec: 1.0
+
+birdclef:
+  competition: birdclef-2024      # Western Ghats, India; covers all 7 targets
+  min_rating: 4.0                 # same bar as Xeno-canto quality A/B
+  max_total_per_species: 150      # XC + BirdCLEF combined (plan: 60-150 per class)
+
+# ---------------------------------------------------------------- noise sources
+# ESC-50 (CC BY-NC 3.0): only non-animal categories, so no bird/insect sounds leak in.
+esc50:
+  url: https://github.com/karoldvl/ESC-50/archive/master.zip
+  categories: [rain, wind, thunderstorm, water_drops, pouring_water, crackling_fire,
+               footsteps, laughing, coughing, sneezing, clapping, breathing,
+               door_wood_knock, door_wood_creaks, keyboard_typing, mouse_click,
+               clock_tick, vacuum_cleaner, washing_machine, glass_breaking, can_opening,
+               car_horn, engine, siren, train, airplane, helicopter, church_bells,
+               hand_saw, chainsaw, fireworks]
+
+# ---------------------------------------------------------------- paths (relative to birdcount/)
+paths:
+  raw_xc: data/raw/xc
+  raw_birdclef: data/raw/birdclef
+  raw_noise: data/raw/noise
+  raw_unknown: data/raw/unknown
+  campus_test: data/raw/campus_test
+  clips: data/clips
+  features: data/features
+  soundscapes: data/soundscapes
+  manifest: data/raw/manifest.csv
+  clips_csv: data/clips.csv
+  splits: data/splits.csv
+  class_weights: data/class_weights.json
+  models: models
+  reports: reports
+  firmware: firmware/birdcount_nano33

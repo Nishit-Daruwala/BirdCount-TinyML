@@ -1,0 +1,6 @@
+# Plan 7.4 ablation: no background-noise augmentation (other waveform augs + SpecAugment kept).
+# Same features; separate augmentation bank data/features/train_aug_nonoise.npz
+augment:
+  bg_noise_p: 0.0
+paths:
+  aug_bank_suffix: _nonoise

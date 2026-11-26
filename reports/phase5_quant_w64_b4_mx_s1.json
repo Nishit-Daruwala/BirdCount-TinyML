@@ -1,0 +1,99 @@
+{
+  "run": "tiny_w64_b4_mx_s1",
+  "params": 22537,
+  "n_rep": 400,
+  "pinned_input_range": true,
+  "model_bytes": 43480,
+  "float32_bytes": 89300,
+  "macs": 4638656,
+  "graph": {
+    "op_counts": {
+      "CONV_2D": 5,
+      "DEPTHWISE_CONV_2D": 4,
+      "FULLY_CONNECTED": 1,
+      "MEAN": 1,
+      "SOFTMAX": 1
+    },
+    "unsupported_ops": [],
+    "non_int8_tensors": [],
+    "n_tensors": 38,
+    "activation_plan_bytes": 64000,
+    "peak_live_bytes": 64000,
+    "largest_activation_bytes": 32000,
+    "input": {
+      "shape": [
+        1,
+        49,
+        40,
+        1
+      ],
+      "dtype": "int8",
+      "quantization": [
+        0.0078125,
+        0
+      ]
+    },
+    "output": {
+      "shape": [
+        1,
+        9
+      ],
+      "dtype": "int8",
+      "quantization": [
+        0.00390625,
+        -128
+      ]
+    }
+  },
+  "results": {
+    "val": {
+      "keras_float": {
+        "acc": 0.8398154251812788,
+        "macro_f1": 0.8152581689184414
+      },
+      "tflite_float32": {
+        "acc": 0.8398154251812788,
+        "macro_f1": 0.8152581689184414
+      },
+      "tflite_int8": {
+        "acc": 0.8378378378378378,
+        "macro_f1": 0.8132509344304748
+      },
+      "agreement_float_int8": 0.9871456822676334,
+      "drop_pts": 0.20072344879665804
+    },
+    "test": {
+      "keras_float": {
+        "acc": 0.8041666666666667,
+        "macro_f1": 0.7818167876065458
+      },
+      "tflite_float32": {
+        "acc": 0.8041666666666667,
+        "macro_f1": 0.7818167876065458
+      },
+      "tflite_int8": {
+        "acc": 0.8003472222222222,
+        "macro_f1": 0.7766784346145436
+      },
+      "agreement_float_int8": 0.9840277777777777,
+      "drop_pts": 0.5138352992002271
+    }
+  },
+  "checks": {
+    "int8_drop_val": true,
+    "int8_drop_test": true,
+    "ops_tflm_supported": true,
+    "all_int8": true,
+    "model_size": true,
+    "macs": true,
+    "arena_estimate": true,
+    "input_identity": true
+  },
+  "budget": {
+    "model_kb": 100,
+    "arena_kb": 64,
+    "macs_m": 5.0,
+    "max_drop_pts": 2.0
+  },
+  "arena_note": "activation buffers only (TFLM GreedyMemoryPlanner replica); TFLM adds a few KB of tensor/node structs + kernel scratch. Measure on device / Renode."
+}

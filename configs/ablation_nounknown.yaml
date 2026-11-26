@@ -1,0 +1,3 @@
+# Plan 7.4 ablation: no `unknown` class. Train/val clips of other birds are dropped and the
+# model has 8 outputs; on test we count how many other-bird clips it then calls a target species.
+extra_classes: [noise]

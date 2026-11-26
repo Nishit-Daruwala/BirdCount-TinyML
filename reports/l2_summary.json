@@ -1,0 +1,1429 @@
+{
+  "model": "runs/kaggle_r3/runs/tiny_w80_b4_es_mx_e90_s0",
+  "cheap_mic": false,
+  "smooth_windows": 1,
+  "thresholds": {
+    "houcro": 0.55,
+    "asikoe": 0.7,
+    "commyn": 0.6,
+    "rebbul": 0.5,
+    "roripa": 0.35,
+    "purs": 0.55,
+    "cobbar": 0.65,
+    "noise": 0.6,
+    "unknown": 0.6
+  },
+  "est_latency_ms": 150,
+  "val_tuned": {
+    "quiet_morning": {
+      "hours": 0.3333333333333333,
+      "macro_event_f1": 0.6461851598693703,
+      "false_alarms_per_hour": 33.0,
+      "per_species": {
+        "houcro": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 5,
+          "n_true": 7,
+          "n_det": 2,
+          "precision": 1.0,
+          "recall": 0.2857142857142857,
+          "f1": 0.4444444444444445,
+          "count_error": -0.7142857142857143,
+          "events_per_hour": 6.0
+        },
+        "asikoe": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 4,
+          "n_true": 12,
+          "n_det": 8,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "count_error": -0.3333333333333333,
+          "events_per_hour": 24.0
+        },
+        "commyn": {
+          "tp": 6,
+          "fp": 3,
+          "fn": 4,
+          "n_true": 10,
+          "n_det": 9,
+          "precision": 0.6666666666666666,
+          "recall": 0.6,
+          "f1": 0.631578947368421,
+          "count_error": -0.1,
+          "events_per_hour": 27.0
+        },
+        "rebbul": {
+          "tp": 9,
+          "fp": 3,
+          "fn": 4,
+          "n_true": 13,
+          "n_det": 12,
+          "precision": 0.75,
+          "recall": 0.6923076923076923,
+          "f1": 0.7199999999999999,
+          "count_error": -0.07692307692307693,
+          "events_per_hour": 36.0
+        },
+        "roripa": {
+          "tp": 2,
+          "fp": 4,
+          "fn": 2,
+          "n_true": 4,
+          "n_det": 6,
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "f1": 0.4,
+          "count_error": 0.5,
+          "events_per_hour": 18.0
+        },
+        "purs": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 2,
+          "n_true": 6,
+          "n_det": 5,
+          "precision": 0.8,
+          "recall": 0.6666666666666666,
+          "f1": 0.7272727272727272,
+          "count_error": -0.16666666666666666,
+          "events_per_hour": 15.0
+        },
+        "cobbar": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 2,
+          "n_true": 6,
+          "n_det": 4,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "count_error": -0.3333333333333333,
+          "events_per_hour": 12.0
+        }
+      },
+      "skipped_windows": 0
+    },
+    "busy_afternoon": {
+      "hours": 0.3333333333333333,
+      "macro_event_f1": 0.8152840211044545,
+      "false_alarms_per_hour": 33.0,
+      "per_species": {
+        "houcro": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 7,
+          "n_det": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "count_error": 0.0,
+          "events_per_hour": 21.0
+        },
+        "asikoe": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 5,
+          "n_true": 11,
+          "n_det": 6,
+          "precision": 1.0,
+          "recall": 0.5454545454545454,
+          "f1": 0.7058823529411764,
+          "count_error": -0.45454545454545453,
+          "events_per_hour": 18.0
+        },
+        "commyn": {
+          "tp": 10,
+          "fp": 2,
+          "fn": 3,
+          "n_true": 13,
+          "n_det": 12,
+          "precision": 0.8333333333333334,
+          "recall": 0.7692307692307693,
+          "f1": 0.8,
+          "count_error": -0.07692307692307693,
+          "events_per_hour": 36.0
+        },
+        "rebbul": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 3,
+          "n_true": 12,
+          "n_det": 10,
+          "precision": 0.9,
+          "recall": 0.75,
+          "f1": 0.8181818181818182,
+          "count_error": -0.16666666666666666,
+          "events_per_hour": 30.0
+        },
+        "roripa": {
+          "tp": 5,
+          "fp": 6,
+          "fn": 2,
+          "n_true": 7,
+          "n_det": 11,
+          "precision": 0.45454545454545453,
+          "recall": 0.7142857142857143,
+          "f1": 0.5555555555555556,
+          "count_error": 0.5714285714285714,
+          "events_per_hour": 33.0
+        },
+        "purs": {
+          "tp": 11,
+          "fp": 2,
+          "fn": 1,
+          "n_true": 12,
+          "n_det": 13,
+          "precision": 0.8461538461538461,
+          "recall": 0.9166666666666666,
+          "f1": 0.8799999999999999,
+          "count_error": 0.08333333333333333,
+          "events_per_hour": 39.0
+        },
+        "cobbar": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 1,
+          "n_true": 10,
+          "n_det": 9,
+          "precision": 1.0,
+          "recall": 0.9,
+          "f1": 0.9473684210526316,
+          "count_error": -0.1,
+          "events_per_hour": 27.0
+        }
+      },
+      "skipped_windows": 0
+    },
+    "rain": {
+      "hours": 0.3333333333333333,
+      "macro_event_f1": 0.7732993197278911,
+      "false_alarms_per_hour": 9.0,
+      "per_species": {
+        "houcro": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "n_true": 4,
+          "n_det": 3,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571,
+          "count_error": -0.25,
+          "events_per_hour": 9.0
+        },
+        "asikoe": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 6,
+          "n_true": 11,
+          "n_det": 5,
+          "precision": 1.0,
+          "recall": 0.45454545454545453,
+          "f1": 0.625,
+          "count_error": -0.5454545454545454,
+          "events_per_hour": 15.0
+        },
+        "commyn": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "n_true": 3,
+          "n_det": 2,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "count_error": -0.3333333333333333,
+          "events_per_hour": 6.0
+        },
+        "rebbul": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "n_true": 4,
+          "n_det": 3,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571,
+          "count_error": -0.25,
+          "events_per_hour": 9.0
+        },
+        "roripa": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 1,
+          "n_true": 4,
+          "n_det": 5,
+          "precision": 0.6,
+          "recall": 0.75,
+          "f1": 0.6666666666666665,
+          "count_error": 0.25,
+          "events_per_hour": 15.0
+        },
+        "purs": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "n_true": 4,
+          "n_det": 4,
+          "precision": 0.75,
+          "recall": 0.75,
+          "f1": 0.75,
+          "count_error": 0.0,
+          "events_per_hour": 12.0
+        },
+        "cobbar": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "n_true": 4,
+          "n_det": 3,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571,
+          "count_error": -0.25,
+          "events_per_hour": 9.0
+        }
+      },
+      "skipped_windows": 0
+    },
+    "noise_only": {
+      "hours": 0.3333333333333333,
+      "macro_event_f1": null,
+      "false_alarms_per_hour": 6.0,
+      "per_species": {
+        "houcro": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        },
+        "asikoe": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 3.0
+        },
+        "commyn": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        },
+        "rebbul": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        },
+        "roripa": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        },
+        "purs": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 3.0
+        },
+        "cobbar": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        }
+      },
+      "skipped_windows": 0
+    },
+    "ALL (pooled)": {
+      "hours": 1.3333333333333333,
+      "macro_event_f1": 0.7493721126374188,
+      "false_alarms_per_hour": 20.25,
+      "per_species": {
+        "houcro": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 6,
+          "n_true": 18,
+          "n_det": 12,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "count_error": -0.3333333333333333,
+          "events_per_hour": 9.0
+        },
+        "asikoe": {
+          "tp": 19,
+          "fp": 1,
+          "fn": 15,
+          "n_true": 34,
+          "n_det": 20,
+          "precision": 0.95,
+          "recall": 0.5588235294117647,
+          "f1": 0.7037037037037037,
+          "count_error": -0.4117647058823529,
+          "events_per_hour": 15.0
+        },
+        "commyn": {
+          "tp": 18,
+          "fp": 5,
+          "fn": 8,
+          "n_true": 26,
+          "n_det": 23,
+          "precision": 0.782608695652174,
+          "recall": 0.6923076923076923,
+          "f1": 0.7346938775510203,
+          "count_error": -0.11538461538461539,
+          "events_per_hour": 17.25
+        },
+        "rebbul": {
+          "tp": 21,
+          "fp": 4,
+          "fn": 8,
+          "n_true": 29,
+          "n_det": 25,
+          "precision": 0.84,
+          "recall": 0.7241379310344828,
+          "f1": 0.7777777777777777,
+          "count_error": -0.13793103448275862,
+          "events_per_hour": 18.75
+        },
+        "roripa": {
+          "tp": 10,
+          "fp": 12,
+          "fn": 5,
+          "n_true": 15,
+          "n_det": 22,
+          "precision": 0.45454545454545453,
+          "recall": 0.6666666666666666,
+          "f1": 0.5405405405405405,
+          "count_error": 0.4666666666666667,
+          "events_per_hour": 16.5
+        },
+        "purs": {
+          "tp": 18,
+          "fp": 5,
+          "fn": 4,
+          "n_true": 22,
+          "n_det": 23,
+          "precision": 0.782608695652174,
+          "recall": 0.8181818181818182,
+          "f1": 0.8,
+          "count_error": 0.045454545454545456,
+          "events_per_hour": 17.25
+        },
+        "cobbar": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 4,
+          "n_true": 20,
+          "n_det": 16,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.888888888888889,
+          "count_error": -0.2,
+          "events_per_hour": 12.0
+        }
+      },
+      "skipped_windows": 0
+    }
+  },
+  "test_plan_default": {
+    "quiet_morning": {
+      "hours": 0.5,
+      "macro_event_f1": 0.38755869734130605,
+      "false_alarms_per_hour": 2.0,
+      "per_species": {
+        "houcro": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 7,
+          "n_true": 8,
+          "n_det": 1,
+          "precision": 1.0,
+          "recall": 0.125,
+          "f1": 0.2222222222222222,
+          "count_error": -0.875,
+          "events_per_hour": 2.0
+        },
+        "asikoe": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 7,
+          "n_true": 10,
+          "n_det": 3,
+          "precision": 1.0,
+          "recall": 0.3,
+          "f1": 0.4615384615384615,
+          "count_error": -0.7,
+          "events_per_hour": 6.0
+        },
+        "commyn": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 10,
+          "n_true": 13,
+          "n_det": 3,
+          "precision": 1.0,
+          "recall": 0.23076923076923078,
+          "f1": 0.375,
+          "count_error": -0.7692307692307693,
+          "events_per_hour": 6.0
+        },
+        "rebbul": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 16,
+          "n_true": 16,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": -1.0,
+          "events_per_hour": 0.0
+        },
+        "roripa": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 5,
+          "n_true": 8,
+          "n_det": 3,
+          "precision": 1.0,
+          "recall": 0.375,
+          "f1": 0.5454545454545454,
+          "count_error": -0.625,
+          "events_per_hour": 6.0
+        },
+        "purs": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 7,
+          "n_true": 11,
+          "n_det": 5,
+          "precision": 0.8,
+          "recall": 0.36363636363636365,
+          "f1": 0.5000000000000001,
+          "count_error": -0.5454545454545454,
+          "events_per_hour": 10.0
+        },
+        "cobbar": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 9,
+          "n_true": 16,
+          "n_det": 7,
+          "precision": 1.0,
+          "recall": 0.4375,
+          "f1": 0.6086956521739131,
+          "count_error": -0.5625,
+          "events_per_hour": 14.0
+        }
+      },
+      "skipped_windows": 0
+    },
+    "busy_afternoon": {
+      "hours": 0.5,
+      "macro_event_f1": 0.36966125780647097,
+      "false_alarms_per_hour": 8.0,
+      "per_species": {
+        "houcro": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 13,
+          "n_true": 18,
+          "n_det": 5,
+          "precision": 1.0,
+          "recall": 0.2777777777777778,
+          "f1": 0.4347826086956522,
+          "count_error": -0.7222222222222222,
+          "events_per_hour": 10.0
+        },
+        "asikoe": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 18,
+          "n_true": 22,
+          "n_det": 7,
+          "precision": 0.5714285714285714,
+          "recall": 0.18181818181818182,
+          "f1": 0.27586206896551724,
+          "count_error": -0.6818181818181818,
+          "events_per_hour": 14.0
+        },
+        "commyn": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 12,
+          "n_true": 15,
+          "n_det": 3,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.33333333333333337,
+          "count_error": -0.8,
+          "events_per_hour": 6.0
+        },
+        "rebbul": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 26,
+          "n_true": 27,
+          "n_det": 1,
+          "precision": 1.0,
+          "recall": 0.037037037037037035,
+          "f1": 0.07142857142857142,
+          "count_error": -0.9629629629629629,
+          "events_per_hour": 2.0
+        },
+        "roripa": {
+          "tp": 6,
+          "fp": 1,
+          "fn": 11,
+          "n_true": 17,
+          "n_det": 7,
+          "precision": 0.8571428571428571,
+          "recall": 0.35294117647058826,
+          "f1": 0.5,
+          "count_error": -0.5882352941176471,
+          "events_per_hour": 14.0
+        },
+        "purs": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 14,
+          "n_true": 19,
+          "n_det": 5,
+          "precision": 1.0,
+          "recall": 0.2631578947368421,
+          "f1": 0.4166666666666667,
+          "count_error": -0.7368421052631579,
+          "events_per_hour": 10.0
+        },
+        "cobbar": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 8,
+          "n_true": 13,
+          "n_det": 5,
+          "precision": 1.0,
+          "recall": 0.38461538461538464,
+          "f1": 0.5555555555555556,
+          "count_error": -0.6153846153846154,
+          "events_per_hour": 10.0
+        }
+      },
+      "skipped_windows": 0
+    },
+    "rain": {
+      "hours": 0.5,
+      "macro_event_f1": 0.13112244897959185,
+      "false_alarms_per_hour": 2.0,
+      "per_species": {
+        "houcro": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 12,
+          "n_true": 12,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": -1.0,
+          "events_per_hour": 0.0
+        },
+        "asikoe": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 12,
+          "n_true": 13,
+          "n_det": 1,
+          "precision": 1.0,
+          "recall": 0.07692307692307693,
+          "f1": 0.14285714285714288,
+          "count_error": -0.9230769230769231,
+          "events_per_hour": 2.0
+        },
+        "commyn": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 10,
+          "n_true": 10,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": -1.0,
+          "events_per_hour": 0.0
+        },
+        "rebbul": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "n_true": 8,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": -1.0,
+          "events_per_hour": 0.0
+        },
+        "roripa": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 10,
+          "n_true": 13,
+          "n_det": 3,
+          "precision": 1.0,
+          "recall": 0.23076923076923078,
+          "f1": 0.375,
+          "count_error": -0.7692307692307693,
+          "events_per_hour": 6.0
+        },
+        "purs": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 5,
+          "n_true": 5,
+          "n_det": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": -0.8,
+          "events_per_hour": 2.0
+        },
+        "cobbar": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 6,
+          "n_true": 8,
+          "n_det": 2,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4,
+          "count_error": -0.75,
+          "events_per_hour": 4.0
+        }
+      },
+      "skipped_windows": 0
+    },
+    "noise_only": {
+      "hours": 1.0,
+      "macro_event_f1": null,
+      "false_alarms_per_hour": 6.0,
+      "per_species": {
+        "houcro": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        },
+        "asikoe": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 3.0
+        },
+        "commyn": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        },
+        "rebbul": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        },
+        "roripa": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        },
+        "purs": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 3.0
+        },
+        "cobbar": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        }
+      },
+      "skipped_windows": 0
+    },
+    "ALL (pooled)": {
+      "hours": 2.5,
+      "macro_event_f1": 0.320293900929545,
+      "false_alarms_per_hour": 4.8,
+      "per_species": {
+        "houcro": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 32,
+          "n_true": 38,
+          "n_det": 6,
+          "precision": 1.0,
+          "recall": 0.15789473684210525,
+          "f1": 0.2727272727272727,
+          "count_error": -0.8421052631578947,
+          "events_per_hour": 2.4
+        },
+        "asikoe": {
+          "tp": 8,
+          "fp": 6,
+          "fn": 37,
+          "n_true": 45,
+          "n_det": 14,
+          "precision": 0.5714285714285714,
+          "recall": 0.17777777777777778,
+          "f1": 0.2711864406779661,
+          "count_error": -0.6888888888888889,
+          "events_per_hour": 5.6
+        },
+        "commyn": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 32,
+          "n_true": 38,
+          "n_det": 6,
+          "precision": 1.0,
+          "recall": 0.15789473684210525,
+          "f1": 0.2727272727272727,
+          "count_error": -0.8421052631578947,
+          "events_per_hour": 2.4
+        },
+        "rebbul": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 50,
+          "n_true": 51,
+          "n_det": 1,
+          "precision": 1.0,
+          "recall": 0.0196078431372549,
+          "f1": 0.038461538461538464,
+          "count_error": -0.9803921568627451,
+          "events_per_hour": 0.4
+        },
+        "roripa": {
+          "tp": 12,
+          "fp": 1,
+          "fn": 26,
+          "n_true": 38,
+          "n_det": 13,
+          "precision": 0.9230769230769231,
+          "recall": 0.3157894736842105,
+          "f1": 0.47058823529411764,
+          "count_error": -0.6578947368421053,
+          "events_per_hour": 5.2
+        },
+        "purs": {
+          "tp": 9,
+          "fp": 5,
+          "fn": 26,
+          "n_true": 35,
+          "n_det": 14,
+          "precision": 0.6428571428571429,
+          "recall": 0.2571428571428571,
+          "f1": 0.36734693877551017,
+          "count_error": -0.6,
+          "events_per_hour": 5.6
+        },
+        "cobbar": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 23,
+          "n_true": 37,
+          "n_det": 14,
+          "precision": 1.0,
+          "recall": 0.3783783783783784,
+          "f1": 0.5490196078431372,
+          "count_error": -0.6216216216216216,
+          "events_per_hour": 5.6
+        }
+      },
+      "skipped_windows": 0
+    }
+  },
+  "test_tuned": {
+    "quiet_morning": {
+      "hours": 0.5,
+      "macro_event_f1": 0.6884330763965194,
+      "false_alarms_per_hour": 22.0,
+      "per_species": {
+        "houcro": {
+          "tp": 5,
+          "fp": 2,
+          "fn": 3,
+          "n_true": 8,
+          "n_det": 7,
+          "precision": 0.7142857142857143,
+          "recall": 0.625,
+          "f1": 0.6666666666666666,
+          "count_error": -0.125,
+          "events_per_hour": 14.0
+        },
+        "asikoe": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 4,
+          "n_true": 10,
+          "n_det": 6,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.7499999999999999,
+          "count_error": -0.4,
+          "events_per_hour": 12.0
+        },
+        "commyn": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 8,
+          "n_true": 13,
+          "n_det": 6,
+          "precision": 0.8333333333333334,
+          "recall": 0.38461538461538464,
+          "f1": 0.5263157894736842,
+          "count_error": -0.5384615384615384,
+          "events_per_hour": 12.0
+        },
+        "rebbul": {
+          "tp": 8,
+          "fp": 3,
+          "fn": 8,
+          "n_true": 16,
+          "n_det": 11,
+          "precision": 0.7272727272727273,
+          "recall": 0.5,
+          "f1": 0.5925925925925926,
+          "count_error": -0.3125,
+          "events_per_hour": 22.0
+        },
+        "roripa": {
+          "tp": 5,
+          "fp": 3,
+          "fn": 3,
+          "n_true": 8,
+          "n_det": 8,
+          "precision": 0.625,
+          "recall": 0.625,
+          "f1": 0.625,
+          "count_error": 0.0,
+          "events_per_hour": 16.0
+        },
+        "purs": {
+          "tp": 8,
+          "fp": 2,
+          "fn": 3,
+          "n_true": 11,
+          "n_det": 10,
+          "precision": 0.8,
+          "recall": 0.7272727272727273,
+          "f1": 0.761904761904762,
+          "count_error": -0.09090909090909091,
+          "events_per_hour": 20.0
+        },
+        "cobbar": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 3,
+          "n_true": 16,
+          "n_det": 13,
+          "precision": 1.0,
+          "recall": 0.8125,
+          "f1": 0.896551724137931,
+          "count_error": -0.1875,
+          "events_per_hour": 26.0
+        }
+      },
+      "skipped_windows": 0
+    },
+    "busy_afternoon": {
+      "hours": 0.5,
+      "macro_event_f1": 0.6354918594257332,
+      "false_alarms_per_hour": 58.0,
+      "per_species": {
+        "houcro": {
+          "tp": 10,
+          "fp": 4,
+          "fn": 8,
+          "n_true": 18,
+          "n_det": 14,
+          "precision": 0.7142857142857143,
+          "recall": 0.5555555555555556,
+          "f1": 0.6250000000000001,
+          "count_error": -0.2222222222222222,
+          "events_per_hour": 28.0
+        },
+        "asikoe": {
+          "tp": 16,
+          "fp": 4,
+          "fn": 6,
+          "n_true": 22,
+          "n_det": 20,
+          "precision": 0.8,
+          "recall": 0.7272727272727273,
+          "f1": 0.761904761904762,
+          "count_error": -0.09090909090909091,
+          "events_per_hour": 40.0
+        },
+        "commyn": {
+          "tp": 6,
+          "fp": 2,
+          "fn": 9,
+          "n_true": 15,
+          "n_det": 8,
+          "precision": 0.75,
+          "recall": 0.4,
+          "f1": 0.5217391304347827,
+          "count_error": -0.4666666666666667,
+          "events_per_hour": 16.0
+        },
+        "rebbul": {
+          "tp": 10,
+          "fp": 5,
+          "fn": 17,
+          "n_true": 27,
+          "n_det": 15,
+          "precision": 0.6666666666666666,
+          "recall": 0.37037037037037035,
+          "f1": 0.47619047619047616,
+          "count_error": -0.4444444444444444,
+          "events_per_hour": 30.0
+        },
+        "roripa": {
+          "tp": 14,
+          "fp": 10,
+          "fn": 3,
+          "n_true": 17,
+          "n_det": 24,
+          "precision": 0.5833333333333334,
+          "recall": 0.8235294117647058,
+          "f1": 0.6829268292682927,
+          "count_error": 0.4117647058823529,
+          "events_per_hour": 48.0
+        },
+        "purs": {
+          "tp": 9,
+          "fp": 4,
+          "fn": 10,
+          "n_true": 19,
+          "n_det": 13,
+          "precision": 0.6923076923076923,
+          "recall": 0.47368421052631576,
+          "f1": 0.5625,
+          "count_error": -0.3157894736842105,
+          "events_per_hour": 26.0
+        },
+        "cobbar": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 4,
+          "n_true": 13,
+          "n_det": 9,
+          "precision": 1.0,
+          "recall": 0.6923076923076923,
+          "f1": 0.8181818181818181,
+          "count_error": -0.3076923076923077,
+          "events_per_hour": 18.0
+        }
+      },
+      "skipped_windows": 0
+    },
+    "rain": {
+      "hours": 0.5,
+      "macro_event_f1": 0.6643032688873097,
+      "false_alarms_per_hour": 30.0,
+      "per_species": {
+        "houcro": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 3,
+          "n_true": 12,
+          "n_det": 10,
+          "precision": 0.9,
+          "recall": 0.75,
+          "f1": 0.8181818181818182,
+          "count_error": -0.16666666666666666,
+          "events_per_hour": 20.0
+        },
+        "asikoe": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 6,
+          "n_true": 13,
+          "n_det": 7,
+          "precision": 1.0,
+          "recall": 0.5384615384615384,
+          "f1": 0.7000000000000001,
+          "count_error": -0.46153846153846156,
+          "events_per_hour": 14.0
+        },
+        "commyn": {
+          "tp": 3,
+          "fp": 6,
+          "fn": 7,
+          "n_true": 10,
+          "n_det": 9,
+          "precision": 0.3333333333333333,
+          "recall": 0.3,
+          "f1": 0.3157894736842105,
+          "count_error": -0.1,
+          "events_per_hour": 18.0
+        },
+        "rebbul": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 5,
+          "n_true": 8,
+          "n_det": 3,
+          "precision": 1.0,
+          "recall": 0.375,
+          "f1": 0.5454545454545454,
+          "count_error": -0.625,
+          "events_per_hour": 6.0
+        },
+        "roripa": {
+          "tp": 12,
+          "fp": 6,
+          "fn": 1,
+          "n_true": 13,
+          "n_det": 18,
+          "precision": 0.6666666666666666,
+          "recall": 0.9230769230769231,
+          "f1": 0.7741935483870968,
+          "count_error": 0.38461538461538464,
+          "events_per_hour": 36.0
+        },
+        "purs": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 1,
+          "n_true": 5,
+          "n_det": 6,
+          "precision": 0.6666666666666666,
+          "recall": 0.8,
+          "f1": 0.7272727272727272,
+          "count_error": 0.2,
+          "events_per_hour": 12.0
+        },
+        "cobbar": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 3,
+          "n_true": 8,
+          "n_det": 5,
+          "precision": 1.0,
+          "recall": 0.625,
+          "f1": 0.7692307692307693,
+          "count_error": -0.375,
+          "events_per_hour": 10.0
+        }
+      },
+      "skipped_windows": 0
+    },
+    "noise_only": {
+      "hours": 1.0,
+      "macro_event_f1": null,
+      "false_alarms_per_hour": 9.0,
+      "per_species": {
+        "houcro": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        },
+        "asikoe": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        },
+        "commyn": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 1.0
+        },
+        "rebbul": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        },
+        "roripa": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 3.0
+        },
+        "purs": {
+          "tp": 0,
+          "fp": 5,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 5.0
+        },
+        "cobbar": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "n_true": 0,
+          "n_det": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_error": null,
+          "events_per_hour": 0.0
+        }
+      },
+      "skipped_windows": 0
+    },
+    "ALL (pooled)": {
+      "hours": 2.5,
+      "macro_event_f1": 0.6499455934601697,
+      "false_alarms_per_hour": 25.6,
+      "per_species": {
+        "houcro": {
+          "tp": 24,
+          "fp": 7,
+          "fn": 14,
+          "n_true": 38,
+          "n_det": 31,
+          "precision": 0.7741935483870968,
+          "recall": 0.631578947368421,
+          "f1": 0.6956521739130435,
+          "count_error": -0.18421052631578946,
+          "events_per_hour": 12.4
+        },
+        "asikoe": {
+          "tp": 29,
+          "fp": 4,
+          "fn": 16,
+          "n_true": 45,
+          "n_det": 33,
+          "precision": 0.8787878787878788,
+          "recall": 0.6444444444444445,
+          "f1": 0.7435897435897436,
+          "count_error": -0.26666666666666666,
+          "events_per_hour": 13.2
+        },
+        "commyn": {
+          "tp": 14,
+          "fp": 10,
+          "fn": 24,
+          "n_true": 38,
+          "n_det": 24,
+          "precision": 0.5833333333333334,
+          "recall": 0.3684210526315789,
+          "f1": 0.4516129032258065,
+          "count_error": -0.3684210526315789,
+          "events_per_hour": 9.6
+        },
+        "rebbul": {
+          "tp": 21,
+          "fp": 8,
+          "fn": 30,
+          "n_true": 51,
+          "n_det": 29,
+          "precision": 0.7241379310344828,
+          "recall": 0.4117647058823529,
+          "f1": 0.525,
+          "count_error": -0.43137254901960786,
+          "events_per_hour": 11.6
+        },
+        "roripa": {
+          "tp": 31,
+          "fp": 22,
+          "fn": 7,
+          "n_true": 38,
+          "n_det": 53,
+          "precision": 0.5849056603773585,
+          "recall": 0.8157894736842105,
+          "f1": 0.6813186813186812,
+          "count_error": 0.39473684210526316,
+          "events_per_hour": 21.2
+        },
+        "purs": {
+          "tp": 21,
+          "fp": 13,
+          "fn": 14,
+          "n_true": 35,
+          "n_det": 34,
+          "precision": 0.6176470588235294,
+          "recall": 0.6,
+          "f1": 0.608695652173913,
+          "count_error": -0.02857142857142857,
+          "events_per_hour": 13.6
+        },
+        "cobbar": {
+          "tp": 27,
+          "fp": 0,
+          "fn": 10,
+          "n_true": 37,
+          "n_det": 27,
+          "precision": 1.0,
+          "recall": 0.7297297297297297,
+          "f1": 0.8437499999999999,
+          "count_error": -0.2702702702702703,
+          "events_per_hour": 10.8
+        }
+      },
+      "skipped_windows": 0
+    }
+  },
+  "test_recall_vs_snr": {
+    "(-inf, 0.0]": {
+      "recall": 0.3684210526315789,
+      "n": 19
+    },
+    "(0.0, 5.0]": {
+      "recall": 0.5135135135135135,
+      "n": 37
+    },
+    "(5.0, 10.0]": {
+      "recall": 0.5833333333333334,
+      "n": 36
+    },
+    "(10.0, 15.0]": {
+      "recall": 0.71875,
+      "n": 32
+    },
+    "(15.0, 20.0]": {
+      "recall": 0.6216216216216216,
+      "n": 37
+    },
+    "(20.0, inf]": {
+      "recall": 0.6115702479338843,
+      "n": 121
+    }
+  }
+}

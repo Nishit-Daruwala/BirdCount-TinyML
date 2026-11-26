@@ -1,0 +1,8 @@
+# Plan 7.4 ablation: 32 instead of 40 mel channels (same 300-7999 Hz range).
+# Separate features: data/features/{train,val,test,train_aug,meta}_mel32.*
+features:
+  n_mels: 32
+  frontend:
+    num_channels: 32
+paths:
+  feature_suffix: _mel32

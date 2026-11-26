@@ -1,0 +1,29 @@
+scenario,species,true,counted,abs_error,rel_error_%
+quiet_morning,houcro,8,7,-1,-12.5
+quiet_morning,asikoe,10,6,-4,-40.0
+quiet_morning,commyn,13,6,-7,-53.8
+quiet_morning,rebbul,16,11,-5,-31.2
+quiet_morning,roripa,8,8,0,0.0
+quiet_morning,purs,11,10,-1,-9.1
+quiet_morning,cobbar,16,13,-3,-18.8
+busy_afternoon,houcro,18,14,-4,-22.2
+busy_afternoon,asikoe,22,20,-2,-9.1
+busy_afternoon,commyn,15,8,-7,-46.7
+busy_afternoon,rebbul,27,15,-12,-44.4
+busy_afternoon,roripa,17,24,7,41.2
+busy_afternoon,purs,19,13,-6,-31.6
+busy_afternoon,cobbar,13,9,-4,-30.8
+rain,houcro,12,10,-2,-16.7
+rain,asikoe,13,7,-6,-46.2
+rain,commyn,10,9,-1,-10.0
+rain,rebbul,8,3,-5,-62.5
+rain,roripa,13,18,5,38.5
+rain,purs,5,6,1,20.0
+rain,cobbar,8,5,-3,-37.5
+ALL (pooled),houcro,38,31,-7,-18.4
+ALL (pooled),asikoe,45,33,-12,-26.7
+ALL (pooled),commyn,38,24,-14,-36.8
+ALL (pooled),rebbul,51,29,-22,-43.1
+ALL (pooled),roripa,38,53,15,39.5
+ALL (pooled),purs,35,34,-1,-2.9
+ALL (pooled),cobbar,37,27,-10,-27.0
