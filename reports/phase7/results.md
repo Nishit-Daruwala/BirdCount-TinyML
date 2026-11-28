@@ -100,3 +100,18 @@ With vs without background-noise augmentation on the same noisy test clips (floa
 - confusable species: 9
 - other bird called a target: 6
 - target called other bird: 5
+
+After listening (20 of 20 clips checked by ear):
+
+| True → predicted | Clips | Recordings | Listen group |
+|---|---|---|---|
+| purs → houcro | 7 | 2 | label error |
+| unknown → roripa | 5 | 1 | confusable species |
+| cobbar → unknown | 4 | 1 | label error |
+| commyn → unknown | 1 | 1 | label error |
+| roripa → commyn | 1 | 1 | label error |
+| roripa → purs | 1 | 1 | confusable species |
+| unknown → rebbul | 1 | 1 | confusable species |
+
+Totals: label error 13, confusable species 7
+

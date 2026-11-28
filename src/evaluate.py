@@ -313,6 +313,25 @@ def main() -> None:
     print(f"-> {rdir.relative_to(utils.ROOT)}/results.json, results.md")
 
 
+def listened_section(csv_path) -> list[str]:
+    """Markdown lines for the human listening check, if error_analysis_listen.csv has been filled in."""
+    if not os.path.exists(csv_path):
+        return []
+    df = pd.read_csv(csv_path).rename(columns={"TRUE": "true"})   # Excel turns the header into a boolean
+    df["listen_group"] = df["listen_group"].fillna("").astype(str).str.strip().str.lower()
+    done = df[df["listen_group"] != ""]
+    if done.empty:
+        return []
+    L = ["", f"After listening ({len(done)} of {len(df)} clips checked by ear):", "",
+         "| True → predicted | Clips | Recordings | Listen group |", "|---|---|---|---|"]
+    g = (done.assign(rec=done["clip_path"].str.extract(r"(xc_\d+|[a-z]+_\d+)_\d+\.wav$")[0])
+         .groupby(["true", "pred", "listen_group"]).agg(clips=("clip_path", "size"), recs=("rec", "nunique"))
+         .reset_index().sort_values("clips", ascending=False))
+    L += [f"| {r.true} → {r.pred} | {r.clips} | {r.recs} | {r.listen_group} |" for r in g.itertuples()]
+    L += ["", "Totals: " + ", ".join(f"{k} {v}" for k, v in done["listen_group"].value_counts().items()), ""]
+    return L
+
+
 def write_markdown(res: dict, path) -> None:
     L = ["# BirdCount - Phase 7 results", ""]
     if "table" in res:
@@ -372,6 +391,7 @@ def write_markdown(res: dict, path) -> None:
         L += ["## Error analysis: 20 most confident int8 mistakes (auto tags; listen and confirm in "
               "error_analysis_listen.csv)", ""]
         L += [f"- {k}: {v}" for k, v in res["error_tags"].items()]
+        L += listened_section(path.parent / "error_analysis_listen.csv")
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 

@@ -1,0 +1,69 @@
+{
+  "n_listened": 20,
+  "n_total": 20,
+  "groups": {
+    "label error": 13,
+    "confusable species": 7
+  },
+  "patterns": [
+    {
+      "true": "purs",
+      "pred": "houcro",
+      "listen_group": "label error",
+      "clips": 7,
+      "recordings": 2
+    },
+    {
+      "true": "unknown",
+      "pred": "roripa",
+      "listen_group": "confusable species",
+      "clips": 5,
+      "recordings": 1
+    },
+    {
+      "true": "cobbar",
+      "pred": "unknown",
+      "listen_group": "label error",
+      "clips": 4,
+      "recordings": 1
+    },
+    {
+      "true": "commyn",
+      "pred": "unknown",
+      "listen_group": "label error",
+      "clips": 1,
+      "recordings": 1
+    },
+    {
+      "true": "roripa",
+      "pred": "commyn",
+      "listen_group": "label error",
+      "clips": 1,
+      "recordings": 1
+    },
+    {
+      "true": "roripa",
+      "pred": "purs",
+      "listen_group": "confusable species",
+      "clips": 1,
+      "recordings": 1
+    },
+    {
+      "true": "unknown",
+      "pred": "rebbul",
+      "listen_group": "confusable species",
+      "clips": 1,
+      "recordings": 1
+    }
+  ],
+  "recordings": {
+    "xc_651998": 5,
+    "xc_1085969": 5,
+    "xc_459293": 4,
+    "xc_453304": 2,
+    "xc_116839": 1,
+    "xc_1066038": 1,
+    "xc_647287": 1,
+    "xc_1087186": 1
+  }
+}

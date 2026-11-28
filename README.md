@@ -1,8 +1,52 @@
-# BirdCount — TinyML bird call counter (simulation-first)
+# BirdCount: a TinyML bird call counter
 
-Tiny int8 audio classifier for 7 campus bird species + `noise` + `unknown`,
-validated by host inference (L1), a streaming device simulator (L2) and
-optional Renode MCU emulation (L3). See `../BirdCount_TinyML_Implementation_Plan.pdf`.
+BirdCount listens to 1-second windows of audio and tells which of **7 common Indian campus
+birds** is calling, plus `noise` (no bird) and `unknown` (some other bird). Counting the
+detections over time gives an activity index per species per hour, a low-cost tool for
+biodiversity monitoring (UN SDG 15, *Life on Land*).
+
+The model is a 33 k-parameter int8 depthwise-separable CNN that fits a microcontroller
+(Arduino Nano 33 BLE Sense class). The project is **simulation-first**: everything is
+validated on a laptop before any hardware is involved.
+
+| | Result | Budget |
+|---|---|---|
+| Test macro F1 (int8, 9 classes, unseen recordists) | **0.770** (top-2 accuracy 0.891) | ≥ 0.80 (val 0.807) |
+| int8 accuracy drop vs float | **+0.3 points** (no loss) | ≤ 2 points |
+| Model size (int8 `.tflite`) | **56.4 KB** | ≤ 100 KB |
+| Tensor arena (activations, estimated) | **49.2 KB** | ≤ 64 KB |
+| Compute | **4.30 M MACs** per window | ≤ 5 M |
+| Latency (estimated, 64 MHz Cortex-M4) | **~144 ms** per window | ≤ 200 ms |
+| Streaming event F1 on synthetic soundscapes | **0.650** | |
+| False alarms on bird-free audio | **9 per hour** | |
+
+Full results: [docs/report.md](docs/report.md) · data: [docs/dataset_card.md](docs/dataset_card.md) ·
+recordist credits: [CREDITS.md](CREDITS.md) · tables: [reports/phase7/results.md](reports/phase7/results.md)
+
+## Species
+
+| Code | Species | | Code | Species |
+|---|---|---|---|---|
+| `houcro` | House Crow | | `purs` | Purple Sunbird |
+| `asikoe` | Asian Koel | | `cobbar` | Coppersmith Barbet |
+| `commyn` | Common Myna | | `noise` | no bird (ESC-50 sounds) |
+| `rebbul` | Red-vented Bulbul | | `unknown` | 14 other local birds |
+| `roripa` | Rose-ringed Parakeet | | | |
+
+## How it works
+
+```
+16 kHz audio ─► 1 s window (0.5 s hop) ─► TFLite Micro audio frontend ─► int8 49×40 log-mel
+            ─► int8 DS-CNN (stem + 4 DS blocks, width 80) ─► 9 class scores
+            ─► per-class threshold + 2 s refractory ─► events ─► counts per species per hour
+```
+
+- **One feature function everywhere.** Training, evaluation and the device use the same TFLite
+  Micro frontend C code (noise reduction and PCAN off, so it is stateless and bit-exact).
+- **Validation levels.** L1 = int8 model on every test clip on the host. L2 = a streaming
+  simulator that feeds long synthetic soundscapes in 512-sample chunks, exactly as the
+  firmware would, and scores detected events against ground truth. L3 (Renode emulation of
+  the real firmware) is an optional stretch goal and not done yet.
 
 ## Setup (Windows, everything inside `.venv`)
 
@@ -10,25 +54,97 @@ optional Renode MCU emulation (L3). See `../BirdCount_TinyML_Implementation_Plan
 cd birdcount
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env      # then put your real keys in .env
+pip install -r requirements.txt          # exact versions: requirements-lock.txt
+copy .env.example .env                    # then put your own keys in .env (never commit it)
 ```
 
-- Python 3.13 + TensorFlow 2.20; `TF_USE_LEGACY_KERAS=1` (set in `.env`) makes
-  TF use `tf_keras` so TF Model Optimization Toolkit works.
-- ffmpeg comes from the `imageio-ffmpeg` package; call `utils.setup_ffmpeg()`.
-- `src/utils.py` loads `.env` automatically on import.
+- Python 3.13, TensorFlow 2.20. `TF_USE_LEGACY_KERAS=1` (in `.env`) makes TF use `tf_keras`,
+  which the TF Model Optimization Toolkit needs.
+- `XC_API_KEY` (Xeno-canto API v3) is needed only to download audio; `KAGGLE_API_TOKEN` only
+  to train on Kaggle GPUs. `src/utils.py` loads `.env` automatically.
+- ffmpeg comes from the `imageio-ffmpeg` package; nothing is installed system-wide.
 
-## Layout
+## Quick start (uses the models already in this repo)
+
+The repository has the trained models but **no audio** (licences, see below). The dashboard
+and the L1/L2 scripts need the audio and features, which you rebuild with the steps in the
+next section. If you already have `data/`:
+
+```powershell
+streamlit run dashboard.py                # http://localhost:8501
+python -m tests.test_features             # 8 feature checks
+python -m tests.audit_pretrain            # data / split / leakage audit
+```
+
+Dashboard tabs: **Count birds** (run the device simulator on a test soundscape or your own
+WAV/MP3, compare with ground truth, listen to detections, download a CSV log), **Single clip**,
+**Model** (metrics, confusion matrix, robustness) and **Resources** (TinyML budget).
+
+## Reproduce everything
+
+All commands run from `birdcount/` inside the venv. Settings live in `config.yaml`; every
+script reads it, so there are no hidden parameters.
+
+| Step | Command | Output |
+|---|---|---|
+| 1. Download bird audio (Xeno-canto API v3) | `python -m src.download_xc` | `data/raw/xc/`, `data/raw/unknown/` |
+| 2. Extra Coppersmith Barbet from BirdCLEF 2024 | `python -m src.prepare_birdclef` | `data/raw/birdclef/` |
+| 3. Background noise (ESC-50) | `python -m src.download_noise` | `data/raw/noise/` |
+| 4. Check, convert, inventory | `python -m src.validate_raw` then `python -m src.inventory` | `data/raw/manifest.csv`, `reports/data_inventory.csv` |
+| 5. Cut 1 s event clips | `python -m src.make_clips` | `data/clips/`, `data/clips.csv` |
+| 6. Quality-check sheets | `python -m src.qc_clips` | `reports/figures/qc_*.png`, `reports/qc_listen.csv` |
+| 7. Recordist-grouped split | `python -m src.split` (then `--check`) | `data/splits.csv` (frozen) |
+| 8. Features | `python -m src.precompute_features` | `data/features/*.npz` |
+| 9. Augmented training bank | `python -m src.make_aug_bank` | `data/features/train_aug.npz` |
+| 10. Baseline (MFCC + logistic regression) | `python -m src.baseline` | `reports/baseline_report.json` |
+| 11. Train (local) | `python -m src.train --plan all --out runs` | `runs/` |
+| 11b. Train on Kaggle GPU | `python -m src.kaggle_ops stage` → `upload` → `push --plan round3` → `status` → `fetch --dest kaggle_r3` | `runs/kaggle_r3/` |
+| 12. Compare runs | `python -m src.summarize_runs --runs runs/kaggle_r3/runs` | `reports/phase4_summary.csv` |
+| 13. int8 quantization | `python -m src.quantize` | `models/birdcount_int8.tflite`, `reports/phase5_quant.json` |
+| 14. Firmware C array | `python -m src.export_c_array` | `firmware/birdcount_nano33/model_data.cc`, `model_settings.h` |
+| 15. L1 host evaluation | `python -m src.eval_host` | `reports/l1_host_eval_test.json` |
+| 16. Synthetic soundscapes | `python -m src.make_soundscape` | `data/soundscapes/{val,test}/` |
+| 17. L2 streaming simulator | `python -m src.stream_sim` (and `--cheap-mic`) | `reports/l2_*.json`, `reports/l2/*.csv` |
+| 18. QAT comparison | `python -m src.qat` | `reports/phase7/qat_vs_ptq.json` |
+| 19. Phase 7 evaluation | `python -m src.evaluate` | `reports/phase7/results.md` |
+| 20. Ablations (Kaggle) | `push --plan ablation`, `fetch --dest kaggle_ablation`, `python -m src.evaluate --only-ablations` | `reports/phase7/results.md` |
+| 21. Error analysis after listening | fill `reports/phase7/error_analysis_listen.csv`, then `python -m src.error_listen` | `reports/phase7/error_listen_summary.json` |
+| 22. Credits | `python -m src.make_credits` | `CREDITS.md`, `reports/licence_summary.csv` |
+
+Which run is deployed is set by `deploy.run` in `config.yaml`
+(`tiny_w80_b4_es_mx_e90_s0`). Ablations use overlays in `configs/` via the
+`BIRDCOUNT_OVERLAY` environment variable.
+
+## Repository layout
 
 ```
-config.yaml        species, audio and feature settings (single source of truth)
-data/raw/          xc/, birdclef/, noise/, unknown/, campus_test/   (git-ignored)
-data/clips/        1 s 16 kHz WAV clips per class
-data/features/     precomputed .npy features
-data/soundscapes/  synthetic soundscapes + ground truth
-src/               pipeline scripts
-firmware/          Arduino sketch (TFLite Micro)
-renode/            Renode script + Robot test
-models/ reports/ notebooks/
+config.yaml          single source of truth (species, audio, features, training, L2 rules)
+configs/             ablation overlays (no noise aug, no unknown class, 32 mels)
+src/                 pipeline scripts (one per step above)
+tests/               feature checks and pre-training audit
+kaggle/              Kaggle GPU training entry point and watcher
+dashboard.py         Streamlit demo
+models/              float32, int8 (PTQ) and int8 (QAT) .tflite + weights
+firmware/birdcount_nano33/   model_data.cc/.h and model_settings.h for TFLite Micro
+reports/             metrics (JSON/CSV), figures, L2 logs, Phase 7 results
+docs/                report and dataset card
+data/  runs/         audio, features, soundscapes, training runs (git-ignored)
 ```
+
+## Data and licences
+
+Audio comes from [Xeno-canto](https://xeno-canto.org) (1,219 recordings, 207 recordists),
+partly via the BirdCLEF 2024 Kaggle dataset, and from [ESC-50](https://github.com/karolpiczak/ESC-50).
+Most licences are Creative Commons **NonCommercial**, many also **NoDerivatives**, so this
+repository contains **no audio and no audio-derived datasets**: only code, trained models and
+results. Every recording is credited in [CREDITS.md](CREDITS.md). Training features on Kaggle
+are kept in a private dataset.
+
+## Limitations
+
+- Test macro F1 is 0.770, below the 0.80 target (validation 0.807). Listening to the 20 worst
+  errors showed 13 were weak-label errors in the source data, so the true accuracy is
+  somewhat higher, but the gap is real for Common Myna, Red-vented Bulbul and Rose-ringed Parakeet.
+- Latency and arena are estimates; they become measurements with L3 (Renode) or a real board.
+- Soundscapes are synthetic; a real campus recording set would show the real-world gap.
+- Counts are detection events, an activity index, not numbers of individual birds.
