@@ -1,7 +1,7 @@
 # BirdCount: counting campus birds with a 56 KB int8 model
 
-*TinyML project report. Simulation-first: every result below was produced on a laptop
-and Kaggle GPUs; no microcontroller was used yet.*
+*TinyML project report. Simulation-first: the model was built and evaluated on a laptop
+and Kaggle GPUs, then verified on a real ESP32 microcontroller (§4.7).*
 
 ## 1. Problem and motivation
 
@@ -104,7 +104,9 @@ quantization parameters and `kTensorArenaSize` = 56 KB.
   firmware would, then the counting rules run: optional smoothing, per-class thresholds, an
   event starts when the class crosses its threshold, 2 s refractory. Detections are matched
   to true calls within ±1 s. Smoothing and thresholds were tuned on the **val** soundscapes only.
-- **L3, Renode emulation:** not done (stretch goal, see §8).
+- **L3, real hardware:** instead of Renode emulation, the firmware runs on a plain **ESP32**
+  (DevKit V1, ESP32-D0WD-V3, 240 MHz) with the laptop microphone streaming audio over USB.
+  The ESP32 runs the frontend, the int8 model and the counting rules (§4.7).
 
 ## 4. Results
 
@@ -222,6 +224,45 @@ All four variants were scored on the same clips: non-`unknown` test clips, macro
   species, the counts would be useless. This is the most important design decision.
 - **32 mels** are as good as 40 (−0.2 points) and would save a little compute; kept at 40.
 
+### 4.7 On a real microcontroller: plain ESP32 (hardware-in-the-loop)
+
+Setup: ESP32 DevKit V1 (dual-core Xtensa LX6, 240 MHz, 520 KB SRAM, 4 MB flash) on USB.
+The laptop only moves audio: it streams 16 kHz int16 samples (or test clips) to the
+board at 921,600 baud. The ESP32 runs the TFLite Micro frontend, the int8 model
+(TensorFlowLite_ESP32 library, reference kernels) and the counting rules, and sends back
+scores, events and its own timings (`firmware/birdcount_esp32/`, `src/esp32_link.py`).
+
+| Measurement | Result |
+|---|---|
+| Firmware size | 401 KB flash (30 % of the app partition), 19 KB static RAM |
+| **Tensor arena, measured** (`arena_used_bytes`) | **58,404 B = 57.0 KB** (estimate was 49.2 KB activations + 6 KB overhead); fits the 64 KB budget |
+| Free heap while running | 136 KB |
+| Features: ESP32 vs laptop, 90 test clips (10 per class) | **bit-exact on 87 / 90** |
+| Predicted class: ESP32 vs laptop | **identical on 90 / 90**; same accuracy (0.789) and macro F1 (0.776) |
+| Raw int8 scores | differ by up to 32 / 256 levels (older TFLM kernels round differently), never enough to change the answer |
+| Counting, 1 min of busy-afternoon soundscape | same 116 windows at the same times; ESP32 counted 4 events (4 correct), the laptop 5 (4 correct + 1 false alarm) |
+| **Time per window, measured** | frontend **29 ms** + model **3,007 ms** = **3.04 s** |
+
+**Correctness is confirmed on hardware; speed is not.** A new window arrives every 0.5 s,
+but the plain ESP32 needs 3.04 s per window: about 1.4 M MAC/s, or ~170 clock cycles per
+multiply-accumulate. TFLite Micro's portable reference kernels have no SIMD on the
+ESP32's LX6 core; the 144 ms estimate assumed an optimised Cortex-M4 (≈ 0.5 MAC/cycle).
+Replaying the test soundscapes with the measured latency (`src/esp32_realtime.py`) shows
+the cost. The board can only analyse 1 window in 6, so event macro F1 falls from **0.650 to
+0.270** (recall 59 % → 16 %). In live mode the laptop therefore always sends the newest
+second of audio, and 36 % of the audio reaches the model.
+
+Ways to reach real time, roughly in order of effort: an **ESP32-S3**, whose vector unit
+the ESP-NN kernels use (typically several times to over 10× faster); a smaller model for
+this board (for example width 32 with early stride, ≈ 0.9 M MACs); `-O2` builds (blocked here
+by an internal compiler error in the 2021 ESP32 toolchain); or running two interpreters
+on the two cores on alternate windows.
+
+The live test also showed a practical point. The laptop's microphone array applies echo
+cancellation, which removes sound played from the laptop's own speakers (−90 dBFS
+reached the model). Bird calls for a live demo must come from a separate source, such
+as a phone.
+
 ## 5. Error analysis
 
 The 20 most confident int8 mistakes on the test set were **listened to by ear** and grouped
@@ -268,22 +309,27 @@ parakeet threshold or require two consecutive windows for it only.
 | | Deployed model | Budget | Status | How it was obtained |
 |---|---|---|---|---|
 | Model size | 56.4 KB | 100 KB | ✅ | measured (`.tflite` bytes) |
-| Tensor arena | 49.2 KB activations; 56 KB allotted | 64 KB | ✅ | estimated (TFLM greedy-planner replica + 6 KB overhead) |
+| Tensor arena | **57.0 KB** (58,404 B) | 64 KB | ✅ | **measured on the ESP32** (estimate was 49.2 KB + overhead) |
 | Compute | 4.30 M MACs | 5 M | ✅ | counted from the graph |
-| Latency | ~144 ms | 200 ms | ✅ (estimate) | 4.30 M MACs ÷ (64 MHz × 0.5 MAC/cycle) + 10 ms frontend |
+| Latency, Cortex-M4 @ 64 MHz | ~144 ms | 200 ms | ✅ (estimate) | 4.30 M MACs ÷ (64 MHz × 0.5 MAC/cycle) + 10 ms frontend |
+| Latency, plain ESP32 @ 240 MHz | **3.04 s** (29 ms frontend + 3.01 s model) | 200 ms | ❌ | **measured** (reference kernels, no SIMD; §4.7) |
 | int8 drop | −0.2 val / +0.3 test | ≤ 2 points | ✅ | measured (L1) |
 | All ops int8, TFLM built-ins | yes | | ✅ | checked in the graph |
 | Test macro F1 | 0.770 (val 0.807) | 0.80 | ❌ by 3 points | measured (L1) |
 
-At a 0.5 s hop the model needs ~144 ms of every 500 ms, about 29 % CPU duty, which leaves
-room to sleep between windows to save power.
+On an optimised Cortex-M4 the model would need ~144 ms of every 500 ms (about 29 % CPU
+duty), leaving room to sleep between windows. The plain ESP32 measured here is 20× slower
+than that estimate and cannot keep up with a 0.5 s hop (§4.7).
 
 ## 7. Limitations
 
 - **Accuracy target missed on test** (0.770 vs 0.80; validation 0.807). Part of the gap is
   label noise (§5). Some of it is the stricter split: the test set contains only recordists
   never seen in training.
-- **Latency and arena are estimates.** They need L3 or a real board to become measurements.
+- **Too slow on a plain ESP32.** Arena, features and predictions were verified on the chip,
+  but 3.04 s per window means only 1 window in 6 is analysed in real time (event F1 0.27).
+  A board with SIMD/NN acceleration (ESP32-S3, Cortex-M4/M7 with CMSIS-NN) or a smaller model is needed.
+- **Hardware-in-the-loop, not standalone:** the ESP32 used the laptop's microphone over USB.
 - **Synthetic soundscapes.** Real campus audio has overlapping birds, wind on the microphone,
   people and reverberation. No campus recordings have been tested yet.
 - **Geography.** Fewer than half of the target-species recordings are from India.
@@ -295,10 +341,11 @@ room to sleep between windows to save power.
 Because the model, frontend and constants are already exported as firmware files, moving
 to hardware mostly means replacing the test-audio source with a microphone.
 
-1. **L3 (optional):** build the firmware for the Arduino Nano 33 BLE Sense (nRF52840,
-   Cortex-M4F, 64 MHz, 256 KB RAM, 1 MB flash) with arduino-cli and run it in Renode on test
-   clips. Its predictions should match L1, and it will give real flash, RAM and arena numbers.
-   A compile-only check is a cheap first step.
+1. **Done: plain ESP32, hardware-in-the-loop** (§4.7). Firmware builds and runs, features
+   and predictions match the laptop, and the arena is measured. Next: a faster board.
+   An **ESP32-S3** (for example a XIAO ESP32S3 Sense with its built-in microphone) runs ESP-NN
+   vector kernels and is standalone; the Arduino Nano 33 BLE Sense (Cortex-M4F + CMSIS-NN)
+   is the board the original latency estimate assumed.
 2. **Board:** flash the unchanged TFLite Micro `micro_speech` example to confirm the PDM
    microphone, then BirdCount with the real audio provider; play test clips from a speaker
    at 1 m and compare with L2.
@@ -313,7 +360,10 @@ to hardware mostly means replacing the test-audio source with a microphone.
 ## 9. Conclusion
 
 A 33 k-parameter int8 network (56 KB) recognises 7 campus bird species, rejects other birds
-and noise, and counts calls in a streaming simulation within every TinyML resource budget.
+and noise, and counts calls in a streaming simulation within every TinyML resource budget. On a real
+ESP32 it produced the same features and the same predictions as the laptop in a measured
+57 KB arena, but at 3 s per window a plain ESP32 is too slow for real-time counting. An
+accelerated board such as the ESP32-S3 is the next step.
 Clip-level macro F1 is 0.770 on recordists it has never heard (0.807 on validation, 0.891
 top-2), 16 points above a classic MFCC baseline and 3 points below a model 64 times larger.
 Background-noise augmentation and an explicit `unknown` class were the two decisions that

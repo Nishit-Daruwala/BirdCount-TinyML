@@ -73,4 +73,10 @@ constexpr int kNumOps = 5;
 // allowance. Replace with arena_used_bytes() measured in Renode / on device.
 constexpr int kTensorArenaSize = 57344;
 
+// ---------------------------------------------------------------- counting rules (same as src/stream_sim.py)
+// Per-class thresholds and smoothing tuned on the VAL soundscapes (reports/l2_thresholds.json).
+constexpr float kThresholds[kNumClasses] = {0.55f, 0.70f, 0.60f, 0.50f, 0.35f, 0.55f, 0.65f, 0.60f, 0.60f};
+constexpr int kSmoothWindows = 1;
+constexpr float kRefractorySec = 2.0f;
+
 #endif  // BIRDCOUNT_MODEL_SETTINGS_H_

@@ -1,0 +1,39 @@
+{
+  "mode": "audio",
+  "n_clips": 90,
+  "board": {
+    "model": 57776,
+    "arena": 65536,
+    "planned": 57344,
+    "used": 58404,
+    "heap": 136236,
+    "min_heap": 129824,
+    "cpu": 240,
+    "baud": 921600,
+    "classes": 9
+  },
+  "features_bit_exact": 0.9666666666666667,
+  "scores_bit_exact": 0.044444444444444446,
+  "max_score_diff": 32,
+  "top1_agreement": 1.0,
+  "device": {
+    "accuracy": 0.7888888888888889,
+    "macro_f1": 0.7764507823331352
+  },
+  "laptop": {
+    "accuracy": 0.7888888888888889,
+    "macro_f1": 0.7764507823331352
+  },
+  "model_latency": {
+    "mean_ms": 3006.89,
+    "p95_ms": 3006.92,
+    "max_ms": 3007.16
+  },
+  "wall_s": 332.5,
+  "frontend_latency": {
+    "mean_ms": 29.24,
+    "p95_ms": 29.35,
+    "max_ms": 29.44
+  },
+  "total_latency_mean_ms": 3036.13
+}

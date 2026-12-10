@@ -14,9 +14,11 @@ validated on a laptop before any hardware is involved.
 | Test macro F1 (int8, 9 classes, unseen recordists) | **0.770** (top-2 accuracy 0.891) | ≥ 0.80 (val 0.807) |
 | int8 accuracy drop vs float | **+0.3 points** (no loss) | ≤ 2 points |
 | Model size (int8 `.tflite`) | **56.4 KB** | ≤ 100 KB |
-| Tensor arena (activations, estimated) | **49.2 KB** | ≤ 64 KB |
+| Tensor arena (**measured on ESP32**) | **57.0 KB** | ≤ 64 KB |
 | Compute | **4.30 M MACs** per window | ≤ 5 M |
 | Latency (estimated, 64 MHz Cortex-M4) | **~144 ms** per window | ≤ 200 ms |
+| Latency (**measured, plain ESP32**, reference kernels) | **3.04 s** per window, too slow for real time | ≤ 200 ms |
+| ESP32 vs laptop on 90 test clips | same prediction on **90 / 90**; features bit-exact on 87 / 90 | |
 | Streaming event F1 on synthetic soundscapes | **0.650** | |
 | False alarms on bird-free audio | **9 per hour** | |
 
@@ -79,6 +81,34 @@ python -m tests.audit_pretrain            # data / split / leakage audit
 Dashboard tabs: **Count birds** (run the device simulator on a test soundscape or your own
 WAV/MP3, compare with ground truth, listen to detections, download a CSV log), **Single clip**,
 **Model** (metrics, confusion matrix, robustness) and **Resources** (TinyML budget).
+
+## Run it on an ESP32 (laptop microphone)
+
+A plain ESP32 DevKit V1 / WROOM-32 runs the TinyML part. The laptop only records audio
+and streams it over USB; the ESP32 computes the features, runs the int8 model, counts
+the calls and sends the results back (`firmware/birdcount_esp32/`, `src/esp32_link.py`).
+
+Needs the Arduino IDE 2 with the **esp32** board package and the **TensorFlowLite_ESP32**
+library, and a USB *data* cable.
+
+```powershell
+python -m src.esp32_link ports                          # find the board's COM port
+python -m src.esp32_link build --upload --port COM6     # compile + flash ("ESP32 Dev Module", 230400 baud)
+python -m src.esp32_link info --port COM6               # arena / heap actually used
+python -m src.esp32_link parity --port COM6             # 450 test clips: ESP32 vs laptop, bit for bit
+python -m src.esp32_link stream --port COM6 --minutes 5 # soundscape through the ESP32 vs ground truth
+python -m src.esp32_link live --port COM6               # laptop mic -> ESP32 -> live bird counts
+```
+
+Turn off Windows "Audio enhancements" for the microphone so the ESP32 hears the raw
+signal. Play bird calls from a **phone**, not the laptop's own speakers: the laptop
+microphone's echo cancellation removes them. Results are written to `reports/esp32/`.
+
+Measured on an ESP32-D0WD-V3 (240 MHz): arena 57.0 KB, 3.04 s per window (29 ms frontend +
+3.01 s model). That is correct but too slow for a 0.5 s hop, so live mode analyses the newest
+second whenever the board is free. `python -m src.esp32_realtime` shows the effect on the
+soundscapes (event F1 0.65 → 0.27). Uploading works at 230,400 baud; faster upload speeds
+failed on this board.
 
 ## Reproduce everything
 
@@ -145,6 +175,7 @@ are kept in a private dataset.
 - Test macro F1 is 0.770, below the 0.80 target (validation 0.807). Listening to the 20 worst
   errors showed 13 were weak-label errors in the source data, so the true accuracy is
   somewhat higher, but the gap is real for Common Myna, Red-vented Bulbul and Rose-ringed Parakeet.
-- Latency and arena are estimates; they become measurements with L3 (Renode) or a real board.
+- On a plain ESP32 the model is correct but takes 3.04 s per window, so real-time counting
+  needs an accelerated board (ESP32-S3 with ESP-NN, or a Cortex-M4 with CMSIS-NN) or a smaller model.
 - Soundscapes are synthetic; a real campus recording set would show the real-world gap.
 - Counts are detection events, an activity index, not numbers of individual birds.

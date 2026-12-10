@@ -17,6 +17,7 @@ models/*.h5
 models/*.keras
 models/checkpoints/
 reports/tmp/
+firmware/build/
 
 # OS / editor
 .DS_Store

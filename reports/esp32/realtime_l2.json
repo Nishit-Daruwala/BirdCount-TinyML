@@ -1,0 +1,85 @@
+{
+  "latency_ms": 3036.0,
+  "hop_ms": 500.0,
+  "thresholds": "reports/l2_thresholds.json",
+  "estimate_150ms": {
+    "latency_ms": 150,
+    "scenarios": {
+      "quiet_morning": {
+        "macro_event_f1": 0.688,
+        "recall": 0.61,
+        "false_alarms_per_hour": 22.0,
+        "windows": 3514,
+        "skipped_windows": 0
+      },
+      "busy_afternoon": {
+        "macro_event_f1": 0.635,
+        "recall": 0.565,
+        "false_alarms_per_hour": 58.0,
+        "windows": 3514,
+        "skipped_windows": 0
+      },
+      "rain": {
+        "macro_event_f1": 0.664,
+        "recall": 0.623,
+        "false_alarms_per_hour": 30.0,
+        "windows": 3514,
+        "skipped_windows": 0
+      },
+      "noise_only": {
+        "macro_event_f1": null,
+        "recall": 0.0,
+        "false_alarms_per_hour": 9.0,
+        "windows": 7030,
+        "skipped_windows": 0
+      },
+      "ALL (pooled)": {
+        "macro_event_f1": 0.65,
+        "recall": 0.592,
+        "false_alarms_per_hour": 25.6,
+        "windows": 17572,
+        "skipped_windows": 0
+      }
+    }
+  },
+  "esp32_measured": {
+    "latency_ms": 3036.0,
+    "scenarios": {
+      "quiet_morning": {
+        "macro_event_f1": 0.287,
+        "recall": 0.183,
+        "false_alarms_per_hour": 6.0,
+        "windows": 586,
+        "skipped_windows": 2928
+      },
+      "busy_afternoon": {
+        "macro_event_f1": 0.269,
+        "recall": 0.168,
+        "false_alarms_per_hour": 10.0,
+        "windows": 586,
+        "skipped_windows": 2928
+      },
+      "rain": {
+        "macro_event_f1": 0.185,
+        "recall": 0.13,
+        "false_alarms_per_hour": 8.0,
+        "windows": 586,
+        "skipped_windows": 2928
+      },
+      "noise_only": {
+        "macro_event_f1": null,
+        "recall": 0.0,
+        "false_alarms_per_hour": 1.0,
+        "windows": 1172,
+        "skipped_windows": 5858
+      },
+      "ALL (pooled)": {
+        "macro_event_f1": 0.27,
+        "recall": 0.163,
+        "false_alarms_per_hour": 5.2,
+        "windows": 2930,
+        "skipped_windows": 14642
+      }
+    }
+  }
+}

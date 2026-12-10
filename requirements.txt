@@ -29,5 +29,9 @@ kaggle
 # Dashboard
 streamlit
 
+# ESP32 link (src/esp32_link.py): USB serial + laptop microphone
+pyserial
+sounddevice
+
 # Notebooks
 ipykernel

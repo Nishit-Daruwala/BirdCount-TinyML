@@ -1,0 +1,35 @@
+{
+  "scape": "busy_afternoon",
+  "minutes": 1.0,
+  "windows_device": 116,
+  "windows_laptop": 116,
+  "window_times_equal": true,
+  "window_scores_bit_exact": 0.0,
+  "events_identical": false,
+  "device_vs_truth": {
+    "events": 4,
+    "true_calls": 5,
+    "precision": 1.0,
+    "recall": 0.8,
+    "f1": 0.889
+  },
+  "laptop_vs_truth": {
+    "events": 5,
+    "true_calls": 5,
+    "precision": 0.8,
+    "recall": 0.8,
+    "f1": 0.8
+  },
+  "frontend_latency": {
+    "mean_ms": 29.16,
+    "p95_ms": 29.35,
+    "max_ms": 29.45
+  },
+  "model_latency": {
+    "mean_ms": 3006.85,
+    "p95_ms": 3006.88,
+    "max_ms": 3007.14
+  },
+  "wall_s": 398.7,
+  "audio_s": 60.0
+}
