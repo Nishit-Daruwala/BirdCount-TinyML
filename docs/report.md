@@ -258,10 +258,25 @@ this board (for example width 32 with early stride, ≈ 0.9 M MACs); `-O2` build
 by an internal compiler error in the 2021 ESP32 toolchain); or running two interpreters
 on the two cores on alternate windows.
 
-The live test also showed a practical point. The laptop's microphone array applies echo
-cancellation, which removes sound played from the laptop's own speakers (−90 dBFS
-reached the model). Bird calls for a live demo must come from a separate source, such
-as a phone.
+**Live test through the air.** Held-out test clips (8 s per species, 5 s of silence between)
+were played from the laptop speakers while the ESP32 classified the laptop-microphone audio.
+The ESP32 counted **6 of the 7 species correctly**, one event each, with scores of 0.38–0.93.
+Common Myna peaked at 0.55, just under its 0.60 threshold. The silent gaps produced no
+false alarms (`reports/esp32/live_speakers_test.log`).
+
+The microphone path mattered more than the model:
+
+- With Windows *Audio enhancements* on, the microphone array's echo cancellation removed
+  sound from the laptop's own speakers (−90 dBFS reached the model). Turning enhancements
+  off fixed this.
+- A barbet recording played from a phone failed. Its notes sat at ≈ 640 Hz instead of the
+  ≈ 770 Hz typical of the training clips, it carried strong extra energy near 2 kHz, and
+  its level jumped by ≈ 20 dB between blocks. The laptop model, run on the saved audio,
+  also found almost no barbet (4 of 114 windows), so the cause was the audio, not the
+  device. The model then counted those false events as Red-vented Bulbul.
+
+This is the real-world domain gap. The model has only heard Xeno-canto-style recordings, and
+recordings of varied origin played through phone speakers fall outside that range.
 
 ## 5. Error analysis
 

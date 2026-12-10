@@ -366,7 +366,9 @@ def cmd_live(a) -> None:
 
     cfg = utils.load_config()
     names = {s["code"]: s["english"] for s in cfg["species"]}
+    labels = utils.class_names(cfg)
     chunk = cfg["stream"]["chunk_samples"]
+    recorded: list[np.ndarray] = []
     q: queue.Queue = queue.Queue()
 
     sr_in, resample = 16000, None
@@ -401,7 +403,9 @@ def cmd_live(a) -> None:
             w = parse_w(line)
             lat.append(w["frontend_us"] + w["model_us"])
             if a.verbose:
-                print(f"  {w['t']:7.1f}s  top={w['top']:8s}  {(w['frontend_us'] + w['model_us']) / 1000:.0f} ms")
+                p = (w["scores"].astype(float) + 128) / 256
+                top3 = "  ".join(f"{labels[i]:7s} {100 * p[i]:3.0f}%" for i in np.argsort(-p)[:3])
+                print(f"  {datetime.now():%H:%M:%S}  ESP32 hears: {top3}   (mic {level[0]:5.1f} dBFS)")
             return
         t, c, s = parse_e(line)
         counts[c] = counts.get(c, 0) + 1
@@ -416,13 +420,18 @@ def cmd_live(a) -> None:
             while a.minutes <= 0 or time.time() - t_start < a.minutes * 60:
                 x = q.get()
                 x = resample(x) if resample else x
+                if a.save_audio:
+                    recorded.append(x)
                 buf = np.concatenate([buf, x])
                 # The board was busy (one window takes ~3 s on a plain ESP32): drop stale audio,
                 # tell it how much was skipped, and send it only the newest second.
                 if len(buf) + q.qsize() * chunk > int(1.5 * 16000):
                     while not q.empty():
                         y = q.get()
-                        buf = np.concatenate([buf, resample(y) if resample else y])
+                        y = resample(y) if resample else y
+                        if a.save_audio:
+                            recorded.append(y)
+                        buf = np.concatenate([buf, y])
                     keep = 16000
                     if len(buf) > keep:
                         dev.send("S", struct.pack("<I", len(buf) - keep))
@@ -442,6 +451,12 @@ def cmd_live(a) -> None:
     finally:
         dev.close()
         log.close()
+        if a.save_audio and recorded:
+            import soundfile as sf
+
+            wav = OUT / f"live_{stamp}.wav"
+            sf.write(wav, np.concatenate(recorded), 16000, subtype="PCM_16")
+            print(f"mic audio saved: {wav}")
     mins = (time.time() - t_start) / 60
     print(f"\n{mins:.1f} min listened. Calls counted:")
     for c, n in sorted(counts.items(), key=lambda kv: -kv[1]):
@@ -475,7 +490,8 @@ def main() -> None:
         if name == "live":
             p.add_argument("--minutes", type=float, default=0, help="0 = until Ctrl+C")
             p.add_argument("--mic", type=int, default=None, help="input device index (default mic)")
-            p.add_argument("--verbose", action="store_true")
+            p.add_argument("--verbose", action="store_true", help="print the top-3 guesses for every window")
+            p.add_argument("--save-audio", action="store_true", help="save what the mic heard to reports/esp32/")
     a = ap.parse_args()
     {"ports": cmd_ports, "build": cmd_build, "info": cmd_info, "parity": cmd_parity,
      "stream": cmd_stream, "live": cmd_live}[a.cmd](a)

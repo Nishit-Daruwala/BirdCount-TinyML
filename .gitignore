@@ -23,3 +23,7 @@ firmware/build/
 .DS_Store
 Thumbs.db
 .vscode/
+
+reports/esp32/*.wav
+reports/esp32/live_2*.csv
+reports/esp32/live_demo.log

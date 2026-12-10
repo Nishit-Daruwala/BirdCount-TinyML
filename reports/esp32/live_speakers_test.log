@@ -1,0 +1,65 @@
+﻿ESP32 ready (58404 B arena used) · mic: Microphone Array (Intel® Smart 
+Listening... play bird calls near the laptop. Ctrl+C to stop.
+
+  · mic level -78.4 dBFS · warming up · backlog 0 blocks
+  23:02:01  ESP32 hears: noise    69%  commyn   12%  rebbul    8%   (mic -37.8 dBFS)
+  23:02:05  ESP32 hears: noise    77%  rebbul    9%  commyn    5%   (mic -34.7 dBFS)
+  23:02:09  ESP32 hears: noise    66%  rebbul   15%  commyn    6%   (mic -28.6 dBFS)
+  · mic level -28.6 dBFS · 3036 ms/window on ESP32 · backlog 118 blocks
+  23:02:12  ESP32 hears: noise    39%  rebbul   28%  unknown  11%   (mic -37.7 dBFS)
+  23:02:16  ESP32 hears: noise    51%  commyn   11%  rebbul   11%   (mic -40.3 dBFS)
+  23:02:20  ESP32 hears: noise    38%  rebbul   18%  commyn    9%   (mic -37.3 dBFS)
+  · mic level -37.3 dBFS · 3036 ms/window on ESP32 · backlog 119 blocks
+  23:02:24  ESP32 hears: cobbar   84%  noise     8%  roripa    2%   (mic -39.1 dBFS)
+[23:02:24]  Coppersmith Barbet     score 0.84   (total 1)
+  23:02:28  ESP32 hears: cobbar   93%  noise     2%  rebbul    1%   (mic -25.9 dBFS)
+  23:02:31  ESP32 hears: noise    59%  rebbul   15%  commyn    9%   (mic -36.4 dBFS)
+  · mic level -36.4 dBFS · 3036 ms/window on ESP32 · backlog 118 blocks
+  23:02:35  ESP32 hears: houcro   89%  noise     4%  rebbul    2%   (mic -32.8 dBFS)
+[23:02:35]  House Crow             score 0.89   (total 1)
+  23:02:39  ESP32 hears: unknown  41%  houcro   38%  noise     5%   (mic -23.6 dBFS)
+  23:02:43  ESP32 hears: rebbul   36%  noise    16%  unknown  12%   (mic -36.9 dBFS)
+  · mic level -36.9 dBFS · 3036 ms/window on ESP32 · backlog 118 blocks
+  23:02:47  ESP32 hears: noise    52%  commyn   16%  rebbul   14%   (mic -39.8 dBFS)
+  23:02:51  ESP32 hears: asikoe   83%  rebbul    4%  noise     3%   (mic -28.4 dBFS)
+[23:02:51]  Asian Koel             score 0.83   (total 1)
+  23:02:54  ESP32 hears: asikoe   60%  roripa   19%  cobbar    8%   (mic -23.8 dBFS)
+  · mic level -23.8 dBFS · 3036 ms/window on ESP32 · backlog 118 blocks
+  23:02:58  ESP32 hears: noise    56%  rebbul   20%  commyn    5%   (mic -42.1 dBFS)
+  23:03:02  ESP32 hears: rebbul   23%  cobbar   21%  unknown  14%   (mic -33.7 dBFS)
+  23:03:06  ESP32 hears: commyn   55%  rebbul   12%  roripa   10%   (mic -40.1 dBFS)
+  · mic level -40.1 dBFS · 3036 ms/window on ESP32 · backlog 119 blocks
+  23:03:10  ESP32 hears: rebbul   43%  commyn   27%  unknown   8%   (mic -41.2 dBFS)
+  23:03:13  ESP32 hears: noise    56%  rebbul   17%  cobbar    5%   (mic -42.8 dBFS)
+  23:03:17  ESP32 hears: noise    48%  rebbul   18%  purs      9%   (mic -33.1 dBFS)
+  · mic level -33.1 dBFS · 3036 ms/window on ESP32 · backlog 118 blocks
+  23:03:21  ESP32 hears: rebbul   91%  unknown   2%  commyn    1%   (mic -37.8 dBFS)
+[23:03:21]  Red-vented Bulbul      score 0.91   (total 1)
+  23:03:25  ESP32 hears: noise    59%  rebbul   11%  roripa    9%   (mic -37.5 dBFS)
+  23:03:29  ESP32 hears: noise    48%  rebbul   21%  roripa    8%   (mic -36.3 dBFS)
+  · mic level -36.3 dBFS · 3036 ms/window on ESP32 · backlog 118 blocks
+  23:03:33  ESP32 hears: roripa   38%  unknown  17%  cobbar   15%   (mic -40.3 dBFS)
+[23:03:33]  Rose-ringed Parakeet   score 0.38   (total 1)
+  23:03:36  ESP32 hears: roripa   49%  cobbar   18%  houcro    9%   (mic -31.0 dBFS)
+  23:03:40  ESP32 hears: noise    32%  rebbul   15%  roripa   13%   (mic -38.0 dBFS)
+  · mic level -38.0 dBFS · 3036 ms/window on ESP32 · backlog 118 blocks
+  23:03:44  ESP32 hears: unknown  51%  commyn    9%  purs      9%   (mic -30.6 dBFS)
+  23:03:48  ESP32 hears: purs     79%  commyn    6%  houcro    4%   (mic -35.9 dBFS)
+[23:03:48]  Purple Sunbird         score 0.79   (total 1)
+  23:03:52  ESP32 hears: noise    67%  rebbul   10%  commyn    9%   (mic -41.7 dBFS)
+  · mic level -41.7 dBFS · 3036 ms/window on ESP32 · backlog 118 blocks
+  23:03:55  ESP32 hears: noise    61%  rebbul   16%  commyn    9%   (mic -38.8 dBFS)
+  23:03:59  ESP32 hears: noise    67%  commyn   14%  rebbul    5%   (mic -39.9 dBFS)
+  23:04:03  ESP32 hears: noise    66%  rebbul   13%  commyn    9%   (mic -38.6 dBFS)
+  · mic level -38.6 dBFS · 3036 ms/window on ESP32 · backlog 118 blocks
+mic audio saved: F:\CHRIST-UNIVERSITY\Trimester-5\TinyML\Project\birdcount\reports\esp32\live_20261210_230157.wav
+
+2.1 min listened. Calls counted:
+  Coppersmith Barbet        1   (28 per hour)
+  House Crow                1   (28 per hour)
+  Asian Koel                1   (28 per hour)
+  Red-vented Bulbul         1   (28 per hour)
+  Rose-ringed Parakeet      1   (28 per hour)
+  Purple Sunbird            1   (28 per hour)
+ESP32 time per window: mean 3036 ms, max 3036 ms (budget: 500 ms hop) · 33 windows analysed · 30% of the audio reached the model
+log: F:\CHRIST-UNIVERSITY\Trimester-5\TinyML\Project\birdcount\reports\esp32\live_20261210_230157.csv

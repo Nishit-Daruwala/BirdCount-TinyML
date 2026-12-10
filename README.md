@@ -101,8 +101,15 @@ python -m src.esp32_link live --port COM6               # laptop mic -> ESP32 ->
 ```
 
 Turn off Windows "Audio enhancements" for the microphone so the ESP32 hears the raw
-signal. Play bird calls from a **phone**, not the laptop's own speakers: the laptop
-microphone's echo cancellation removes them. Results are written to `reports/esp32/`.
+signal. With enhancements on, echo cancellation also removes sound from the laptop's own
+speakers. Add `--verbose` to see the ESP32's top 3 guesses for every window, and
+`--save-audio` to keep the microphone audio for checking. Results are written to
+`reports/esp32/`.
+
+In a test, held-out clips played from the laptop speakers were counted correctly for
+6 of 7 species with no false alarms (`reports/esp32/live_speakers_test.log`). Recordings
+from other sources played through a phone speaker were not recognised reliably (see
+report §4.7).
 
 Measured on an ESP32-D0WD-V3 (240 MHz): arena 57.0 KB, 3.04 s per window (29 ms frontend +
 3.01 s model). That is correct but too slow for a 0.5 s hop, so live mode analyses the newest
