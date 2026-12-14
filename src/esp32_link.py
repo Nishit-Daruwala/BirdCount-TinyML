@@ -7,6 +7,7 @@ and sends results back. Firmware: firmware/birdcount_esp32/birdcount_esp32.ino.
     python -m src.esp32_link ports                         # find the ESP32's COM port
     python -m src.esp32_link build                         # compile the firmware
     python -m src.esp32_link build --upload --port COM6    # compile + flash
+    python -m src.esp32_link build --fast --upload --port COM6   # same model, real-time firmware
     python -m src.esp32_link info --port COM6              # memory / arena report
     python -m src.esp32_link parity --port COM6 --n 450    # device vs laptop on test clips
     python -m src.esp32_link parity --port COM6 --mode features --n 0   # model only, all clips
@@ -35,8 +36,9 @@ from src import utils
 
 BAUD = 921600
 FQBN = "esp32:esp32:esp32:UploadSpeed=230400"   # "ESP32 Dev Module"; faster uploads failed on our DevKit V1
-SKETCH = utils.ROOT / "firmware" / "birdcount_esp32"
-BUILD = utils.ROOT / "firmware" / "build" / "esp32"
+SKETCH = utils.ROOT / "firmware" / "birdcount_esp32"            # library kernels, 3.04 s per window
+SKETCH_FAST = utils.ROOT / "firmware" / "birdcount_esp32_fast"  # same model, fast kernels, 0.22 s per window
+BUILD = utils.ROOT / "firmware" / "build"
 OUT = utils.ROOT / "reports" / "esp32"
 
 
@@ -54,12 +56,15 @@ class Esp32:
     def __init__(self, port: str, baud: int = BAUD, boot_wait: float = 8.0):
         import serial
 
-        self.ser = serial.Serial(port, baud, timeout=10)   # opening resets a DevKit (DTR/RTS)
+        self.ser = serial.Serial(port, baud, timeout=0.05)   # opening resets a DevKit (DTR/RTS)
+        self.timeout = 10.0                                  # seconds to wait for a reply line
+        self.rx = b""
+        self.nudge = False
         self.events: list[tuple[float, str, float]] = []
         self.info = self._wait_ready(boot_wait)
 
     def _wait_ready(self, wait: float) -> dict:
-        self.ser.timeout = 0.5
+        self.timeout = 0.5
         end = time.time() + wait
         try:
             while time.time() < end:
@@ -69,8 +74,8 @@ class Esp32:
                 if line.startswith("X "):
                     raise RuntimeError(f"ESP32 error at boot: {line[2:]}")
         finally:
-            self.ser.timeout = 10
-        self.ser.reset_input_buffer()
+            self.timeout, self.nudge = 10.0, True
+        self.flush_input()
         self.send("P")                                     # no reset on open: ask directly
         return self._parse_info(self.expect("I"))
 
@@ -83,10 +88,35 @@ class Esp32:
         self.ser.close()
 
     def readline(self, timeout_ok: bool = False) -> str:
-        raw = self.ser.readline()
-        if not raw and not timeout_ok:
-            raise TimeoutError("no reply from the ESP32 (wrong port, or firmware not flashed?)")
+        end = time.time() + self.timeout
+        quiet = time.time()
+        while b"\n" not in self.rx:
+            got = self.ser.read(self.ser.in_waiting or 1)
+            now = time.time()
+            if got:
+                self.rx += got
+                quiet = now
+            elif now > end:
+                if timeout_ok:
+                    return ""
+                raise TimeoutError("no reply from the ESP32 (wrong port, or firmware not flashed?)")
+            elif self.nudge and now - quiet > 0.3:
+                # The CP2102 USB chip holds back a reply of exactly 64 bytes (a full USB packet) until
+                # the board sends more. A ping makes it answer with an "I" line, which callers skip.
+                self.send("P")
+                quiet = now
+        raw, self.rx = self.rx.split(b"\n", 1)
         return raw.decode("ascii", "replace").strip()
+
+    def flush_input(self) -> None:
+        self.ser.reset_input_buffer()
+        self.rx = b""
+
+    def pending(self) -> bool:
+        """True if a complete line can be read without waiting."""
+        if self.ser.in_waiting:
+            self.rx += self.ser.read(self.ser.in_waiting)
+        return b"\n" in self.rx
 
     def send(self, kind: str, payload: bytes = b"") -> None:
         self.ser.write(b"BC" + kind.encode() + struct.pack("<H", len(payload)) + payload
@@ -178,7 +208,8 @@ def arduino_cli() -> tuple[str, list[str]]:
 
 def cmd_build(a) -> None:
     exe, conf = arduino_cli()
-    cmd = [exe, "compile", *conf, "--fqbn", FQBN, "--build-path", str(BUILD), str(SKETCH)]
+    cmd = [exe, "compile", *conf, "--fqbn", FQBN, "--build-path", str(BUILD / ("esp32_fast" if a.fast else "esp32")),
+           str(SKETCH_FAST if a.fast else SKETCH)]
     if a.upload:
         if not a.port:
             sys.exit("--upload needs --port (see: python -m src.esp32_link ports)")
@@ -396,13 +427,35 @@ def cmd_live(a) -> None:
     t_start, last_meter = time.time(), 0.0
     buf = np.zeros(0, np.int16)
     level = [-100.0]
-    dropped = [0]
+    dropped, shown, glitches = [0], [0.0], [0]
+    waiting = 0                            # chunks sent but not yet acknowledged
+
+    def ahead_ok() -> bool:
+        return bool(lat) and np.mean(lat[-5:]) < 400_000     # real-time firmware
+
+    def collect(until: int) -> None:
+        """Handle replies; wait until at most `until` chunks are unacknowledged."""
+        nonlocal waiting
+        end = time.time() + (1.5 if ahead_ok() else 10)
+        while waiting > until or dev.pending():
+            if time.time() > end:
+                raise TimeoutError("an audio chunk was lost on the USB link")
+            line = dev.readline()
+            if line.startswith("K"):
+                waiting = max(0, waiting - 1)
+            elif line[:2] in ("W ", "E "):
+                on_line(line)
+            elif line.startswith("X "):
+                raise RuntimeError(line[2:])
+
 
     def on_line(line):
         if line[0] == "W":
             w = parse_w(line)
             lat.append(w["frontend_us"] + w["model_us"])
-            if a.verbose:
+            bird = w["top"] not in ("noise", "unknown")
+            if a.verbose and (bird or time.time() - shown[0] > 2):      # every bird guess, else one line per 2 s
+                shown[0] = time.time()
                 p = (w["scores"].astype(float) + 128) / 256
                 top3 = "  ".join(f"{labels[i]:7s} {100 * p[i]:3.0f}%" for i in np.argsort(-p)[:3])
                 print(f"  {datetime.now():%H:%M:%S}  ESP32 hears: {top3}   (mic {level[0]:5.1f} dBFS)")
@@ -423,25 +476,39 @@ def cmd_live(a) -> None:
                 if a.save_audio:
                     recorded.append(x)
                 buf = np.concatenate([buf, x])
-                # The board was busy (one window takes ~3 s on a plain ESP32): drop stale audio,
-                # tell it how much was skipped, and send it only the newest second.
-                if len(buf) + q.qsize() * chunk > int(1.5 * 16000):
-                    while not q.empty():
-                        y = q.get()
-                        y = resample(y) if resample else y
-                        if a.save_audio:
-                            recorded.append(y)
-                        buf = np.concatenate([buf, y])
-                    keep = 16000
-                    if len(buf) > keep:
-                        dev.send("S", struct.pack("<I", len(buf) - keep))
-                        dev.expect("K", on_line=on_line)
-                        dropped[0] += len(buf) - keep
-                        buf = buf[-keep:]
-                while len(buf) >= chunk:
-                    c, buf = buf[:chunk], buf[chunk:]
-                    level[0] = 20 * np.log10(np.sqrt(np.mean(c.astype(float) ** 2)) / 32768 + 1e-9)
-                    dev.audio(c, on_line)
+                try:
+                    # Fast firmware: send ahead while the ESP32 computes (its serial buffer holds 1 s).
+                    # Slow firmware (3 s per window): one chunk at a time, so old sound never piles up.
+                    ahead = 16 if ahead_ok() else 0
+                    if len(buf) + q.qsize() * chunk > int(1.5 * 16000):
+                        # The board fell behind: drop stale audio, tell it how much was skipped,
+                        # and send only the newest second.
+                        collect(0)
+                        while not q.empty():
+                            y = q.get()
+                            y = resample(y) if resample else y
+                            if a.save_audio:
+                                recorded.append(y)
+                            buf = np.concatenate([buf, y])
+                        keep = 16000
+                        if len(buf) > keep:
+                            dev.send("S", struct.pack("<I", len(buf) - keep))
+                            waiting += 1
+                            collect(0)
+                            dropped[0] += len(buf) - keep
+                            buf = buf[-keep:]
+                    while len(buf) >= chunk:
+                        c, buf = buf[:chunk], buf[chunk:]
+                        level[0] = 20 * np.log10(np.sqrt(np.mean(c.astype(float) ** 2)) / 32768 + 1e-9)
+                        dev.send("A", c.astype("<i2").tobytes())
+                        waiting += 1
+                        collect(ahead)
+                except (RuntimeError, TimeoutError) as e:
+                    glitches[0] += 1
+                    print(f"  (USB glitch: {e}; continuing)")
+                    time.sleep(0.5 if ahead_ok() else 3.2)     # let the board's own packet timeout pass
+                    dev.flush_input()
+                    waiting = 0
                 if time.time() - last_meter > 10:
                     last_meter = time.time()
                     l_ms = f"{np.mean(lat[-20:]) / 1000:.0f} ms/window on ESP32" if lat else "warming up"
@@ -464,7 +531,8 @@ def cmd_live(a) -> None:
     if lat:
         heard = 1 - dropped[0] / max(mins * 60 * 16000, 1)
         print(f"ESP32 time per window: mean {np.mean(lat) / 1000:.0f} ms, max {np.max(lat) / 1000:.0f} ms "
-              f"(budget: 500 ms hop) · {len(lat)} windows analysed · {100 * heard:.0f}% of the audio reached the model")
+              f"(budget: 500 ms hop) · {len(lat)} windows analysed · {100 * heard:.0f}% of the audio reached the model"
+              + (f" · {glitches[0]} USB glitches" if glitches[0] else ""))
     print(f"log: {OUT / f'live_{stamp}.csv'}")
 
 
@@ -476,6 +544,7 @@ def main() -> None:
     b = sub.add_parser("build")
     b.add_argument("--upload", action="store_true")
     b.add_argument("--port")
+    b.add_argument("--fast", action="store_true", help="real-time firmware (fast kernels)")
     for name in ("info", "parity", "stream", "live"):
         p = sub.add_parser(name)
         p.add_argument("--port", required=True)

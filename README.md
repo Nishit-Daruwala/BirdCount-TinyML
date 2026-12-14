@@ -17,10 +17,13 @@ validated on a laptop before any hardware is involved.
 | Tensor arena (**measured on ESP32**) | **57.0 KB** | ≤ 64 KB |
 | Compute | **4.30 M MACs** per window | ≤ 5 M |
 | Latency (estimated, 64 MHz Cortex-M4) | **~144 ms** per window | ≤ 200 ms |
-| Latency (**measured, plain ESP32**, reference kernels) | **3.04 s** per window, too slow for real time | ≤ 200 ms |
+| Latency (**measured, ESP32**, fast firmware) | **218 ms** per window, real time (hop 500 ms) | ≤ 200 ms |
+| Latency (measured, ESP32, library kernels) | 3.04 s per window | ≤ 200 ms |
 | ESP32 vs laptop on 90 test clips | same prediction on **90 / 90**; features bit-exact on 87 / 90 | |
 | Streaming event F1 on synthetic soundscapes | **0.650** | |
 | False alarms on bird-free audio | **9 per hour** | |
+
+Start here: [notebook with outputs](notebooks/BirdCount_TinyML.ipynb) · [slides](BirdCount_Presentation.pptx) · deployed model: [birdcount_int8.tflite](models/birdcount_int8.tflite)
 
 Full results: [docs/report.md](docs/report.md) · data: [docs/dataset_card.md](docs/dataset_card.md) ·
 recordist credits: [CREDITS.md](CREDITS.md) · tables: [reports/phase7/results.md](reports/phase7/results.md)
@@ -93,7 +96,8 @@ library, and a USB *data* cable.
 
 ```powershell
 python -m src.esp32_link ports                          # find the board's COM port
-python -m src.esp32_link build --upload --port COM6     # compile + flash ("ESP32 Dev Module", 230400 baud)
+python -m src.esp32_link build --fast --upload --port COM6   # real-time firmware (recommended)
+python -m src.esp32_link build --upload --port COM6     # first version, library kernels (3 s per window)
 python -m src.esp32_link info --port COM6               # arena / heap actually used
 python -m src.esp32_link parity --port COM6             # 450 test clips: ESP32 vs laptop, bit for bit
 python -m src.esp32_link stream --port COM6 --minutes 5 # soundscape through the ESP32 vs ground truth
@@ -116,6 +120,21 @@ Measured on an ESP32-D0WD-V3 (240 MHz): arena 57.0 KB, 3.04 s per window (29 ms 
 second whenever the board is free. `python -m src.esp32_realtime` shows the effect on the
 soundscapes (event F1 0.65 → 0.27). Uploading works at 230,400 baud; faster upload speeds
 failed on this board.
+
+**Real-time firmware** (`firmware/birdcount_esp32_fast/`): the same model with rewritten Conv2D and
+DepthwiseConv2D steps (`fast_kernels.h`). The library works out 4-D array positions for every
+multiplication; the fast version walks straight through memory with the same arithmetic. Result:
+218 ms per window (29 ms frontend + 189 ms model), and identical features and scores on 90 / 90 clips.
+Live through the air it found 6 of 7 and then 7 of 7 species with 100% of the audio analysed, plus 4 to 5
+wrong counts per run (`reports/esp32/live_realtime_test.log`).
+
+| Model (int8) | Size | Test macro F1 | Arena | Library kernels | Fast kernels |
+|---|---|---|---|---|---|
+| 32 filters | 20.7 KB | 0.716 | 35.7 KB | 1,063 ms | 115 ms |
+| 48 filters | 30.6 KB | 0.733 | 52.4 KB | 2,018 ms | 171 ms |
+| **80 filters (deployed)** | **56.4 KB** | **0.770** | **57.0 KB** | 3,036 ms | **218 ms** |
+
+Measured with `python -m src.bench_models --port COM6`.
 
 ## Reproduce everything
 
@@ -182,7 +201,7 @@ are kept in a private dataset.
 - Test macro F1 is 0.770, below the 0.80 target (validation 0.807). Listening to the 20 worst
   errors showed 13 were weak-label errors in the source data, so the true accuracy is
   somewhat higher, but the gap is real for Common Myna, Red-vented Bulbul and Rose-ringed Parakeet.
-- On a plain ESP32 the model is correct but takes 3.04 s per window, so real-time counting
-  needs an accelerated board (ESP32-S3 with ESP-NN, or a Cortex-M4 with CMSIS-NN) or a smaller model.
+- The real-time firmware hears everything, and so also makes a few wrong counts in a noisy room. The
+  laptop still supplies the microphone; a digital mic on the ESP32 is the next step.
 - Soundscapes are synthetic; a real campus recording set would show the real-world gap.
 - Counts are detection events, an activity index, not numbers of individual birds.

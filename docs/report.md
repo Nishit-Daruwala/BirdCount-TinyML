@@ -243,7 +243,7 @@ scores, events and its own timings (`firmware/birdcount_esp32/`, `src/esp32_link
 | Counting, 1 min of busy-afternoon soundscape | same 116 windows at the same times; ESP32 counted 4 events (4 correct), the laptop 5 (4 correct + 1 false alarm) |
 | **Time per window, measured** | frontend **29 ms** + model **3,007 ms** = **3.04 s** |
 
-**Correctness is confirmed on hardware; speed is not.** A new window arrives every 0.5 s,
+**First version: correct but too slow (solved below).** A new window arrives every 0.5 s,
 but the plain ESP32 needs 3.04 s per window: about 1.4 M MAC/s, or ~170 clock cycles per
 multiply-accumulate. TFLite Micro's portable reference kernels have no SIMD on the
 ESP32's LX6 core; the 144 ms estimate assumed an optimised Cortex-M4 (≈ 0.5 MAC/cycle).
@@ -252,13 +252,29 @@ the cost. The board can only analyse 1 window in 6, so event macro F1 falls from
 0.270** (recall 59 % → 16 %). In live mode the laptop therefore always sends the newest
 second of audio, and 36 % of the audio reaches the model.
 
-Ways to reach real time, roughly in order of effort: an **ESP32-S3**, whose vector unit
+**Real-time version.** `firmware/birdcount_esp32_fast/fast_kernels.h` replaces the library's Conv2D and
+DepthwiseConv2D. The library works out a 4-D array position for every multiplication; the new code
+walks straight through memory with the same arithmetic. Measured on the same board and model:
+
+| Model (int8) | Size | Test macro F1 | Arena | Library kernels | Fast kernels |
+|---|---|---|---|---|---|
+| 32 filters | 20.7 KB | 0.716 | 35.7 KB | 1,063 ms | 115 ms |
+| 48 filters | 30.6 KB | 0.733 | 52.4 KB | 2,018 ms | 171 ms |
+| **80 filters (deployed)** | **56.4 KB** | **0.770** | **57.0 KB** | 3,036 ms | **218 ms** |
+
+Features and scores are identical to the first version on 90 / 90 clips, and 218 ms is under the 500 ms
+hop. The smaller models lose 4 to 5 points, so the 80-filter model stays. The float32 model needs 197 KB
+for its activations and does not fit. Two live runs through the air analysed 100 % of the audio and found
+6 of 7 and 7 of 7 species, with 4 to 5 wrong counts per run from similar calls and room noise
+(`reports/esp32/live_realtime_test.log`, `python -m src.bench_models`).
+
+Other ways to gain speed: an **ESP32-S3**, whose vector unit
 the ESP-NN kernels use (typically several times to over 10× faster); a smaller model for
 this board (for example width 32 with early stride, ≈ 0.9 M MACs); `-O2` builds (blocked here
 by an internal compiler error in the 2021 ESP32 toolchain); or running two interpreters
 on the two cores on alternate windows.
 
-**Live test through the air.** Held-out test clips (8 s per species, 5 s of silence between)
+**Live test through the air, first version.** Held-out test clips (8 s per species, 5 s of silence between)
 were played from the laptop speakers while the ESP32 classified the laptop-microphone audio.
 The ESP32 counted **6 of the 7 species correctly**, one event each, with scores of 0.38–0.93.
 Common Myna peaked at 0.55, just under its 0.60 threshold. The silent gaps produced no
@@ -328,22 +344,22 @@ parakeet threshold or require two consecutive windows for it only.
 | Compute | 4.30 M MACs | 5 M | ✅ | counted from the graph |
 | Latency, Cortex-M4 @ 64 MHz | ~144 ms | 200 ms | ✅ (estimate) | 4.30 M MACs ÷ (64 MHz × 0.5 MAC/cycle) + 10 ms frontend |
 | Latency, plain ESP32 @ 240 MHz | **3.04 s** (29 ms frontend + 3.01 s model) | 200 ms | ❌ | **measured** (reference kernels, no SIMD; §4.7) |
+| Latency, ESP32, fast kernels | **218 ms** | 200 ms (real time: 500 ms) | ❌ by 18 ms, real time ✅ | **measured** (§4.7) |
 | int8 drop | −0.2 val / +0.3 test | ≤ 2 points | ✅ | measured (L1) |
 | All ops int8, TFLM built-ins | yes | | ✅ | checked in the graph |
 | Test macro F1 | 0.770 (val 0.807) | 0.80 | ❌ by 3 points | measured (L1) |
 
 On an optimised Cortex-M4 the model would need ~144 ms of every 500 ms (about 29 % CPU
-duty), leaving room to sleep between windows. The plain ESP32 measured here is 20× slower
-than that estimate and cannot keep up with a 0.5 s hop (§4.7).
+duty), leaving room to sleep between windows. With the library kernels the ESP32 is 20× slower than that
+estimate; with the fast kernels it takes 218 ms and keeps up with the 0.5 s hop (§4.7).
 
 ## 7. Limitations
 
 - **Accuracy target missed on test** (0.770 vs 0.80; validation 0.807). Part of the gap is
   label noise (§5). Some of it is the stricter split: the test set contains only recordists
   never seen in training.
-- **Too slow on a plain ESP32.** Arena, features and predictions were verified on the chip,
-  but 3.04 s per window means only 1 window in 6 is analysed in real time (event F1 0.27).
-  A board with SIMD/NN acceleration (ESP32-S3, Cortex-M4/M7 with CMSIS-NN) or a smaller model is needed.
+- **Wrong counts in a live room.** The real-time firmware analyses everything, and made 4 to 5 wrong
+  counts per two-minute run. Speed is no longer the limit; the model and its training data are.
 - **Hardware-in-the-loop, not standalone:** the ESP32 used the laptop's microphone over USB.
 - **Synthetic soundscapes.** Real campus audio has overlapping birds, wind on the microphone,
   people and reverberation. No campus recordings have been tested yet.
@@ -377,8 +393,8 @@ to hardware mostly means replacing the test-audio source with a microphone.
 A 33 k-parameter int8 network (56 KB) recognises 7 campus bird species, rejects other birds
 and noise, and counts calls in a streaming simulation within every TinyML resource budget. On a real
 ESP32 it produced the same features and the same predictions as the laptop in a measured
-57 KB arena, but at 3 s per window a plain ESP32 is too slow for real-time counting. An
-accelerated board such as the ESP32-S3 is the next step.
+57 KB arena, and with rewritten convolution kernels it needs 218 ms per window, so it counts in
+real time. A microphone on the board itself is the next step.
 Clip-level macro F1 is 0.770 on recordists it has never heard (0.807 on validation, 0.891
 top-2), 16 points above a classic MFCC baseline and 3 points below a model 64 times larger.
 Background-noise augmentation and an explicit `unknown` class were the two decisions that

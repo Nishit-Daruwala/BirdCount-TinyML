@@ -1264,7 +1264,7 @@ Grouped by species. *Clips* = number of 1 s clips cut from that recording.
 | [XC788184](https://xeno-canto.org/788184) | Tushar Bhagwat | India | CC BY-NC-SA 4.0 | 3 |
 | [XC788185](https://xeno-canto.org/788185) | Tushar Bhagwat | India | CC BY-NC-SA 4.0 | 5 |
 | [XC788186](https://xeno-canto.org/788186) | Tushar Bhagwat | India | CC BY-NC-SA 4.0 | 3 |
-| [XC825439](https://xeno-canto.org/825439) | sunandav.psycounsellor@gmail.com | India | CC BY-NC-ND 4.0 | 10 |
+| [XC825439](https://xeno-canto.org/825439) | sunandav.psycounsellor | India | CC BY-NC-ND 4.0 | 10 |
 | [XC872785](https://xeno-canto.org/872785) | Jairam Vijayan | India | CC BY-SA 4.0 | 19 |
 
 ***Pycnonotus jocosus***: 25 recordings

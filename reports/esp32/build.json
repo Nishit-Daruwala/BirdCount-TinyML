@@ -1,0 +1,5 @@
+{
+  "fqbn": "esp32:esp32:esp32:UploadSpeed=230400",
+  "flash": "Sketch uses 405389 bytes (30%) of program storage space. Maximum is 1310720 bytes.",
+  "static_ram": "Global variables use 20244 bytes (6%) of dynamic memory, leaving 307436 bytes for local variables. Maximum is 327680 bytes."
+}

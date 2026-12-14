@@ -1,0 +1,59 @@
+[
+  {
+    "run": "tiny_w48_b4_s0",
+    "deployed": false,
+    "params": 13833,
+    "int8_kb": 30.6,
+    "macs_m": 2.8,
+    "val_f1_int8": 0.7823,
+    "test_f1_int8": 0.7333,
+    "library": {
+      "arena_used_bytes": 53700,
+      "free_heap_bytes": 144700,
+      "clips": 18,
+      "same_answer_as_laptop": 18,
+      "frontend_ms": 29.2,
+      "model_ms": 1988.8,
+      "total_ms": 2018.0,
+      "max_total_ms": 2018.3
+    },
+    "fast": {
+      "arena_used_bytes": 53700,
+      "free_heap_bytes": 144700,
+      "clips": 18,
+      "same_answer_as_laptop": 18,
+      "frontend_ms": 29.2,
+      "model_ms": 141.3,
+      "total_ms": 170.5,
+      "max_total_ms": 170.8
+    },
+    "fast_equals_library": true
+  },
+  {
+    "run": "tiny_w80_b4_es_mx_e90_s0",
+    "deployed": true,
+    "params": 33289,
+    "int8_kb": 56.4,
+    "macs_m": 4.3,
+    "val_f1_int8": 0.8067,
+    "test_f1_int8": 0.7697,
+    "library": {
+      "arena_used_bytes": 58404,
+      "clips": 90,
+      "same_answer_as_laptop": 90,
+      "frontend_ms": 29.2,
+      "model_ms": 3006.9,
+      "total_ms": 3036.1
+    },
+    "fast": {
+      "arena_used_bytes": 58404,
+      "clips": 90,
+      "same_answer_as_laptop": 90,
+      "frontend_ms": 29.2,
+      "model_ms": 189.2,
+      "total_ms": 218.4,
+      "max_total_ms": 218.7
+    },
+    "fast_equals_library": true
+  }
+]
