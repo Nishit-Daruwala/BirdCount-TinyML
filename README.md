@@ -23,6 +23,8 @@ validated on a laptop before any hardware is involved.
 | Streaming event F1 on synthetic soundscapes | **0.650** | |
 | False alarms on bird-free audio | **9 per hour** | |
 
+Project video (3 min): [BirdCount_Video.mp4](https://github.com/Nishit-Daruwala/BirdCount-TinyML/releases/download/v1.0/BirdCount_Video.mp4) · all submission files: [release v1.0](https://github.com/Nishit-Daruwala/BirdCount-TinyML/releases/tag/v1.0)
+
 Start here: [notebook with outputs](notebooks/BirdCount_TinyML.ipynb) · [slides](BirdCount_Presentation.pptx) · deployed model: [birdcount_int8.tflite](models/birdcount_int8.tflite)
 
 Full results: [docs/report.md](docs/report.md) · data: [docs/dataset_card.md](docs/dataset_card.md) ·
